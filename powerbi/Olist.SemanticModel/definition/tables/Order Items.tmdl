@@ -1,0 +1,107 @@
+table 'Order Items'
+	lineageTag: b43a0d40-b941-5d62-9ae9-407238780260
+
+	column 'Order Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 1e4c9d1c-0c79-5975-a7e7-daf656f4be47
+		summarizeBy: none
+		sourceColumn: Order Key
+
+		annotation SummarizationSetBy = User
+
+	column 'Item Number'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 44fb53b5-680d-5e88-8e4e-33c001c606c9
+		summarizeBy: none
+		sourceColumn: Item Number
+
+		annotation SummarizationSetBy = User
+
+	column 'Customer Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: f7faeaa7-133c-5e9d-acaa-e1a27ce1ea04
+		summarizeBy: none
+		sourceColumn: Customer Key
+
+		annotation SummarizationSetBy = User
+
+	column 'State Code'
+		dataType: string
+		isHidden
+		lineageTag: 5813bb2f-0726-576a-b8cb-57e50be4e985
+		summarizeBy: none
+		sourceColumn: State Code
+
+		annotation SummarizationSetBy = User
+
+	column 'Order Date'
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		lineageTag: 0310948f-3af2-54fe-9e4b-b68d4f1af295
+		summarizeBy: none
+		sourceColumn: Order Date
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Category Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 184fef3d-ed91-5b5a-b882-d9da89f9e1c4
+		summarizeBy: none
+		sourceColumn: Category Key
+
+		annotation SummarizationSetBy = User
+
+	column 'Is Delivered'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 9651c64f-2886-5a12-836b-e6e8bf0a99ef
+		summarizeBy: none
+		sourceColumn: Is Delivered
+
+		annotation SummarizationSetBy = User
+
+	column Price
+		dataType: decimal
+		isHidden
+		formatString: #,##0.00
+		lineageTag: 08c9ff52-d7e8-5efd-9deb-9d6a0c167b26
+		summarizeBy: none
+		sourceColumn: Price
+
+		annotation SummarizationSetBy = User
+
+	column Freight
+		dataType: decimal
+		isHidden
+		formatString: #,##0.00
+		lineageTag: 6367b828-6cce-5bc2-adff-94a8ae178a08
+		summarizeBy: none
+		sourceColumn: Freight
+
+		annotation SummarizationSetBy = User
+
+	partition 'Order Items' = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(ProjectFolder & "data\processed\fact_items.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Renamed = Table.RenameColumns(Headers, {{"order_key", "Order Key"}, {"order_item_id", "Item Number"}, {"customer_key", "Customer Key"}, {"customer_state", "State Code"}, {"order_date", "Order Date"}, {"category_key", "Category Key"}, {"is_delivered", "Is Delivered"}, {"price", "Price"}, {"freight_value", "Freight"}}),
+				    EmptyToNull = Table.ReplaceValue(Renamed, "", null, Replacer.ReplaceValue, Table.ColumnNames(Renamed)),
+				    Typed = Table.TransformColumnTypes(EmptyToNull, {{"Order Key", Int64.Type}, {"Item Number", Int64.Type}, {"Customer Key", Int64.Type}, {"State Code", type text}, {"Order Date", type date}, {"Category Key", Int64.Type}, {"Is Delivered", Int64.Type}, {"Price", Currency.Type}, {"Freight", Currency.Type}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

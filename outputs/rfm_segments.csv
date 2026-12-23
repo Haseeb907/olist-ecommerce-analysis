@@ -1,0 +1,7 @@
+segment,customers,revenue,avg_spend,avg_recency,customer_pct,revenue_pct
+Lapsed - high value,20724,5546397.94,267.63,336.7,22.2,41.9
+Recent - high value,14483,3869193.01,267.15,92.23,15.5,29.3
+Lapsed - low value,33693,1875052.77,55.65,337.77,36.1,14.2
+Recent - low value,21657,1202445.64,55.52,90.1,23.2,9.1
+Repeat - inactive,1598,402805.73,252.07,319.87,1.7,3.0
+Repeat - active,1203,325603.02,270.66,89.22,1.3,2.5

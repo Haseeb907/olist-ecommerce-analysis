@@ -1,0 +1,5 @@
+delivery,seller_count,reviews,avg_score,bad_pct
+Late,1 seller,6369,2.27,62.4
+Late,2+ sellers,12,1.83,75.0
+On time,1 seller,88194,4.31,8.73
+On time,2+ sellers,1249,2.87,46.92

@@ -1,0 +1,10 @@
+measure,SQL,Python,Excel,Power BI data
+delivered_orders,96478.0,96478.0,96478.0,96478.0
+revenue,13221498.11,13221498.11,13221498.11,13221498.11
+freight,2198275.64,2198275.64,not in workbook,2198275.64
+paid,15422461.77,15422461.77,not in workbook,15422461.77
+customers,93358.0,93358.0,not in workbook,93358.0
+deliveries_with_date,96470.0,96470.0,96470.0,96470.0
+late_orders,6534.0,6534.0,6534.0,6534.0
+reviews_delivered,95832.0,95832.0,95832.0,95832.0
+bad_reviews_delivered,12273.0,12273.0,12273.0,12273.0

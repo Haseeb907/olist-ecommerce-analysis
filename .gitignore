@@ -1,0 +1,19 @@
+# Credentials
+.env
+*.env
+!.env.example
+kaggle.json
+access_token
+# Raw and row-level data (rebuild with python/01_download_data.py)
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+# Power BI local files
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+*.pbix
+# Python and Office
+.venv/
+__pycache__/
+~$*

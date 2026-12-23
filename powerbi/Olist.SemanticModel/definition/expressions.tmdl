@@ -1,0 +1,5 @@
+/// Folder that contains this project. Must end with a backslash.
+expression ProjectFolder = "C:\olist-ecommerce-analysis\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 0ba3851f-7fd0-54ed-9180-44023a450307
+
+	annotation PBI_ResultType = Text

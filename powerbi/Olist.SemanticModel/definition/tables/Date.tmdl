@@ -1,0 +1,86 @@
+table Date
+	lineageTag: 20134588-f146-55d0-9f8e-3dcf77cd758e
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: yyyy-mm-dd
+		lineageTag: aa479bae-58b8-5b29-aadb-793da83bf16f
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: e1eade95-c0e7-5182-b714-42ca42ecae42
+		summarizeBy: none
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = User
+
+	column 'Month Number'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: b717d341-9091-527c-9b70-575246462817
+		summarizeBy: none
+		sourceColumn: Month Number
+
+		annotation SummarizationSetBy = User
+
+	column Month
+		dataType: string
+		lineageTag: 0e967282-5d32-5a44-86b0-92e83a6ba471
+		summarizeBy: none
+		sourceColumn: Month
+		sortByColumn: 'Month Number'
+
+		annotation SummarizationSetBy = User
+
+	column 'Month Start'
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: d51ba341-408f-52f0-acf7-9999b56cab1b
+		summarizeBy: none
+		sourceColumn: Month Start
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Year Month'
+		dataType: string
+		lineageTag: 7a2a085c-049e-501a-96a8-404bbe73e861
+		summarizeBy: none
+		sourceColumn: Year Month
+
+		annotation SummarizationSetBy = User
+
+	column 'Complete Month'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 59e4032c-2f9b-5c40-856d-04f3b88643f4
+		summarizeBy: none
+		sourceColumn: Complete Month
+
+		annotation SummarizationSetBy = User
+
+	partition Date = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(ProjectFolder & "data\processed\dim_date.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Renamed = Table.RenameColumns(Headers, {{"date", "Date"}, {"year", "Year"}, {"month_no", "Month Number"}, {"month", "Month"}, {"month_start", "Month Start"}, {"year_month", "Year Month"}, {"complete_month", "Complete Month"}}),
+				    EmptyToNull = Table.ReplaceValue(Renamed, "", null, Replacer.ReplaceValue, Table.ColumnNames(Renamed)),
+				    Typed = Table.TransformColumnTypes(EmptyToNull, {{"Date", type date}, {"Year", Int64.Type}, {"Month Number", Int64.Type}, {"Month", type text}, {"Month Start", type date}, {"Year Month", type text}, {"Complete Month", Int64.Type}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

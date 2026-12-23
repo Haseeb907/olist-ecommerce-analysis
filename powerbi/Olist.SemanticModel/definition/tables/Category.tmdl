@@ -1,0 +1,35 @@
+table Category
+	lineageTag: 33b28523-1699-50c6-9396-ea025e928ab7
+
+	column 'Category Key'
+		dataType: int64
+		isKey
+		isHidden
+		formatString: 0
+		lineageTag: bdf7dd7e-4de1-5c90-85c2-db4c026d24cb
+		summarizeBy: none
+		sourceColumn: Category Key
+
+		annotation SummarizationSetBy = User
+
+	column Category
+		dataType: string
+		lineageTag: 708b5202-70a8-5951-bece-8236ac0cc1b0
+		summarizeBy: none
+		sourceColumn: Category
+
+		annotation SummarizationSetBy = User
+
+	partition Category = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(ProjectFolder & "data\processed\dim_category.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Renamed = Table.RenameColumns(Headers, {{"category_key", "Category Key"}, {"category", "Category"}}),
+				    EmptyToNull = Table.ReplaceValue(Renamed, "", null, Replacer.ReplaceValue, Table.ColumnNames(Renamed)),
+				    Typed = Table.TransformColumnTypes(EmptyToNull, {{"Category Key", Int64.Type}, {"Category", type text}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

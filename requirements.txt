@@ -1,0 +1,6 @@
+kaggle
+openpyxl
+pandas
+XlsxWriter
+jsonschema
+referencing

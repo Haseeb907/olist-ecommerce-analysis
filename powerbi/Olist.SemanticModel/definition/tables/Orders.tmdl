@@ -1,0 +1,189 @@
+table Orders
+	lineageTag: 54057b78-f6d2-56ae-a05c-b749388b5c18
+
+	column 'Order Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: c1ccfd57-f325-5ae0-a3c9-13ed186a08af
+		summarizeBy: none
+		sourceColumn: Order Key
+
+		annotation SummarizationSetBy = User
+
+	column 'Customer Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 2d798e14-2fe7-500b-8635-40cc591f0261
+		summarizeBy: none
+		sourceColumn: Customer Key
+
+		annotation SummarizationSetBy = User
+
+	column 'State Code'
+		dataType: string
+		isHidden
+		lineageTag: dd90c643-2036-5a92-8864-d8100b66fcd8
+		summarizeBy: none
+		sourceColumn: State Code
+
+		annotation SummarizationSetBy = User
+
+	column 'Order Date'
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		lineageTag: a5c8fbac-8773-520d-97a1-251b1da8bdcc
+		summarizeBy: none
+		sourceColumn: Order Date
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Order Status'
+		dataType: string
+		lineageTag: bd5e6726-0d1c-5095-ae47-adf023141a87
+		summarizeBy: none
+		sourceColumn: Order Status
+
+		annotation SummarizationSetBy = User
+
+	column 'Is Delivered'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: f92ff55d-b7da-5a0e-b119-084365c2fb69
+		summarizeBy: none
+		sourceColumn: Is Delivered
+
+		annotation SummarizationSetBy = User
+
+	column Items
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 9d4fbb59-07ac-5db9-bb0d-e70bcd516eca
+		summarizeBy: none
+		sourceColumn: Items
+
+		annotation SummarizationSetBy = User
+
+	column Sellers
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 41bc12ba-7f55-5a50-9fe1-e0e4aacb9955
+		summarizeBy: none
+		sourceColumn: Sellers
+
+		annotation SummarizationSetBy = User
+
+	column 'Item Revenue'
+		dataType: decimal
+		isHidden
+		formatString: #,##0.00
+		lineageTag: f016f522-4f95-5c6d-a2cb-239a3c52b1ed
+		summarizeBy: none
+		sourceColumn: Item Revenue
+
+		annotation SummarizationSetBy = User
+
+	column Freight
+		dataType: decimal
+		isHidden
+		formatString: #,##0.00
+		lineageTag: 0050ef6f-5477-58ba-87d3-da633bef26bd
+		summarizeBy: none
+		sourceColumn: Freight
+
+		annotation SummarizationSetBy = User
+
+	column 'Amount Paid'
+		dataType: decimal
+		isHidden
+		formatString: #,##0.00
+		lineageTag: 6a6b5e9f-84fc-5d4d-85ed-117f7f86fb87
+		summarizeBy: none
+		sourceColumn: Amount Paid
+
+		annotation SummarizationSetBy = User
+
+	column 'Review Score'
+		dataType: int64
+		formatString: 0
+		lineageTag: 2c03add9-cdaf-5e09-9a5e-0aa06f18f4cb
+		summarizeBy: none
+		sourceColumn: Review Score
+
+		annotation SummarizationSetBy = User
+
+	column 'Delivery Days'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 176468cb-889d-52f1-a88c-b42258755a0e
+		summarizeBy: none
+		sourceColumn: Delivery Days
+
+		annotation SummarizationSetBy = User
+
+	column 'Delay Days'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: bc4844f7-f44c-53d3-9cbf-ca490a8aa09d
+		summarizeBy: none
+		sourceColumn: Delay Days
+
+		annotation SummarizationSetBy = User
+
+	column 'Delivery Timing'
+		dataType: string
+		lineageTag: a2f51a7f-eb74-5434-8724-8f2e710d08e4
+		summarizeBy: none
+		sourceColumn: Delivery Timing
+		sortByColumn: 'Delivery Timing Order'
+
+		annotation SummarizationSetBy = User
+
+	column 'Delivery Timing Order'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: d5ed9381-425e-5664-9f4f-2baa6ada3fff
+		summarizeBy: none
+		sourceColumn: Delivery Timing Order
+
+		annotation SummarizationSetBy = User
+
+	column 'Delivery Status'
+		dataType: string
+		lineageTag: ebf10cee-94db-51c4-83fb-05dc80762aea
+		summarizeBy: none
+		sourceColumn: Delivery Status
+
+		annotation SummarizationSetBy = User
+
+	column 'Sellers in Order'
+		dataType: string
+		lineageTag: 77f35003-8b5e-58e3-a907-ae282fc1e41a
+		summarizeBy: none
+		sourceColumn: Sellers in Order
+
+		annotation SummarizationSetBy = User
+
+	partition Orders = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(ProjectFolder & "data\processed\fact_orders.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Renamed = Table.RenameColumns(Headers, {{"order_key", "Order Key"}, {"customer_key", "Customer Key"}, {"customer_state", "State Code"}, {"order_date", "Order Date"}, {"order_status", "Order Status"}, {"is_delivered", "Is Delivered"}, {"items", "Items"}, {"sellers", "Sellers"}, {"item_revenue", "Item Revenue"}, {"freight", "Freight"}, {"paid", "Amount Paid"}, {"review_score", "Review Score"}, {"delivery_days", "Delivery Days"}, {"delay_days", "Delay Days"}, {"delay_bucket", "Delivery Timing"}, {"bucket_order", "Delivery Timing Order"}, {"delivery_status", "Delivery Status"}, {"seller_group", "Sellers in Order"}}),
+				    EmptyToNull = Table.ReplaceValue(Renamed, "", null, Replacer.ReplaceValue, Table.ColumnNames(Renamed)),
+				    Typed = Table.TransformColumnTypes(EmptyToNull, {{"Order Key", Int64.Type}, {"Customer Key", Int64.Type}, {"State Code", type text}, {"Order Date", type date}, {"Order Status", type text}, {"Is Delivered", Int64.Type}, {"Items", Int64.Type}, {"Sellers", Int64.Type}, {"Item Revenue", Currency.Type}, {"Freight", Currency.Type}, {"Amount Paid", Currency.Type}, {"Review Score", Int64.Type}, {"Delivery Days", Int64.Type}, {"Delay Days", Int64.Type}, {"Delivery Timing", type text}, {"Delivery Timing Order", Int64.Type}, {"Delivery Status", type text}, {"Sellers in Order", type text}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

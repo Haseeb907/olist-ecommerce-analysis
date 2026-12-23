@@ -1,0 +1,174 @@
+table Measures
+	lineageTag: 4a369416-5587-5e23-b5c9-6feb026a1c76
+
+	/// Item prices on delivered orders, without freight.
+	measure Revenue = CALCULATE ( SUM ( 'Order Items'[Price] ), 'Order Items'[Is Delivered] = 1 )
+		formatString: "R$ "#,##0
+		displayFolder: Sales
+		lineageTag: 30f3e059-6261-5ae9-8fb3-c566d210264c
+
+	/// Freight on delivered orders.
+	measure 'Freight Charged' = CALCULATE ( SUM ( 'Order Items'[Freight] ), 'Order Items'[Is Delivered] = 1 )
+		formatString: "R$ "#,##0
+		displayFolder: Sales
+		lineageTag: cb2b5e57-c7a8-55eb-8e8b-e1fa60eeb638
+
+	/// Freight compared with item revenue.
+	measure 'Freight % of Revenue' = DIVIDE ( [Freight Charged], [Revenue] )
+		formatString: 0.0%
+		displayFolder: Sales
+		lineageTag: 99928400-0f01-5be7-b1d5-00bc6395a16d
+
+	/// Number of different delivered orders.
+	measure 'Delivered Orders' = CALCULATE ( DISTINCTCOUNT ( 'Order Items'[Order Key] ), 'Order Items'[Is Delivered] = 1 )
+		formatString: #,##0
+		displayFolder: Sales
+		lineageTag: b6902bed-87c9-545e-ad38-b62ac5eb7cc9
+
+	/// Revenue per delivered order.
+	measure 'Average Order Value' = DIVIDE ( [Revenue], [Delivered Orders] )
+		formatString: "R$ "#,##0.00
+		displayFolder: Sales
+		lineageTag: 55e0f72a-961c-519d-a38f-e8de80fc325b
+
+	/// Same dates one year earlier, complete months only.
+	measure 'Revenue Last Year' =
+			VAR CurrentDates =
+			    CALCULATETABLE ( VALUES ( 'Date'[Date] ), 'Date'[Complete Month] = 1 )
+			RETURN
+			    CALCULATE ( [Revenue], SAMEPERIODLASTYEAR ( CurrentDates ), 'Date'[Complete Month] = 1 )
+		formatString: "R$ "#,##0
+		displayFolder: Sales
+		lineageTag: 69e72a22-dc35-57c0-99b3-bbaf9c58df36
+
+	/// Growth against the same month last year. Use it by month.
+	measure 'Revenue YoY %' =
+			VAR LastYear = [Revenue Last Year]
+			RETURN
+			    IF ( NOT ISBLANK ( LastYear ), DIVIDE ( [Revenue] - LastYear, LastYear ) )
+		formatString: 0.0%
+		displayFolder: Sales
+		lineageTag: c655fa52-bcda-5929-8177-027c565912f7
+
+	/// Fair comparison: January to August in both years. Ignores the year slicer.
+	measure 'Growth Jan-Aug 2018 vs 2017' =
+			VAR Rev2017 =
+			    CALCULATE ( [Revenue], REMOVEFILTERS ( 'Date' ), 'Date'[Year] = 2017, 'Date'[Month Number] <= 8 )
+			VAR Rev2018 =
+			    CALCULATE ( [Revenue], REMOVEFILTERS ( 'Date' ), 'Date'[Year] = 2018, 'Date'[Month Number] <= 8 )
+			RETURN
+			    DIVIDE ( Rev2018 - Rev2017, Rev2017 )
+		formatString: 0.0%
+		displayFolder: Sales
+		lineageTag: 7270753b-02ff-57f6-8e59-c7a671f06ec8
+
+	/// Delivered orders with a known delivery date.
+	measure Deliveries = CALCULATE ( COUNTROWS ( Orders ), NOT ISBLANK ( Orders[Delay Days] ) )
+		formatString: #,##0
+		displayFolder: Delivery
+		lineageTag: 6e482dde-7ae5-53b6-be5d-aaad65f4cdc6
+
+	/// Delivered after the promised calendar day.
+	measure 'Late Deliveries' = CALCULATE ( COUNTROWS ( Orders ), Orders[Delay Days] > 0 )
+		formatString: #,##0
+		displayFolder: Delivery
+		lineageTag: 4949ebe1-cf4d-540d-88cd-de590a941cd6
+
+	/// Share of deliveries that arrived late.
+	measure 'Late Delivery %' = IF ( [Deliveries] > 0, DIVIDE ( [Late Deliveries] + 0, [Deliveries] ) )
+		formatString: 0.0%
+		displayFolder: Delivery
+		lineageTag: a7ac3592-0db1-59f1-8127-def0093fe974
+
+	/// Calendar days from order to delivery.
+	measure 'Average Delivery Days' = AVERAGE ( Orders[Delivery Days] )
+		formatString: 0.0
+		displayFolder: Delivery
+		lineageTag: 27462b32-75ec-5168-aa08-5fb0f6d80077
+
+	/// Reviewed delivered orders (latest review per order).
+	measure Reviews = CALCULATE ( COUNT ( Orders[Review Score] ), Orders[Is Delivered] = 1 )
+		formatString: #,##0
+		displayFolder: Reviews
+		lineageTag: 4d94af4e-fd47-55c6-a386-8637780c0316
+
+	/// Delivered orders with 1 or 2 stars.
+	measure 'Bad Reviews' = CALCULATE ( [Reviews], NOT ISBLANK ( Orders[Review Score] ) && Orders[Review Score] <= 2 )
+		formatString: #,##0
+		displayFolder: Reviews
+		lineageTag: 7e829e57-a2cb-57ae-bdc2-260e3508c104
+
+	/// Share of reviews with 1 or 2 stars.
+	measure 'Bad Review %' = DIVIDE ( [Bad Reviews], [Reviews] )
+		formatString: 0.0%
+		displayFolder: Reviews
+		lineageTag: deec3bdb-95a1-5630-bd68-1841f82553b8
+
+	/// Average stars (1 to 5) on delivered orders.
+	measure 'Average Review Score' = CALCULATE ( AVERAGE ( Orders[Review Score] ), Orders[Is Delivered] = 1 )
+		formatString: 0.00
+		displayFolder: Reviews
+		lineageTag: 7d38054b-95da-503f-91e6-ac01f3461fcf
+
+	/// How much of the bad-review problem comes with late delivery.
+	measure 'Bad Reviews from Late Orders %' = DIVIDE ( CALCULATE ( [Bad Reviews], Orders[Delay Days] > 0 ), [Bad Reviews] )
+		formatString: 0.0%
+		displayFolder: Reviews
+		lineageTag: e2e75856-e1ec-52ab-a5ec-7e633566b94a
+
+	/// Different people with a delivered order (customer_unique_id).
+	measure Customers = CALCULATE ( DISTINCTCOUNT ( Orders[Customer Key] ), Orders[Is Delivered] = 1 )
+		formatString: #,##0
+		displayFolder: Customers
+		lineageTag: 005a2244-4a99-5126-b64a-efe54dba15d9
+
+	/// Customers with two or more delivered orders in the full dataset.
+	measure 'Repeat Customers' = CALCULATE ( [Customers], Customer[Lifetime Orders] > 1 )
+		formatString: #,##0
+		displayFolder: Customers
+		lineageTag: 3432d7ef-48b2-57c3-bffa-71798da2e00e
+
+	/// Share of customers who bought again.
+	measure 'Repeat Customer %' = DIVIDE ( [Repeat Customers], [Customers] )
+		formatString: 0.0%
+		displayFolder: Customers
+		lineageTag: 1b952803-a116-5b4b-831e-15cf81645a36
+
+	/// Revenue divided by customers.
+	measure 'Revenue per Customer' = DIVIDE ( [Revenue], [Customers] )
+		formatString: "R$ "#,##0.00
+		displayFolder: Customers
+		lineageTag: 6bd5a159-e351-5a7d-b4cf-661c76536860
+
+	/// Share of revenue from customers who bought again.
+	measure 'Repeat Customer Revenue %' = DIVIDE ( CALCULATE ( [Revenue], Customer[Lifetime Orders] > 1 ), [Revenue] )
+		formatString: 0.0%
+		displayFolder: Customers
+		lineageTag: 9d366335-697d-5384-814c-91fe0969aa4f
+
+	/// Average recency, counted at the end of the dataset.
+	measure 'Average Days Since Last Order' =
+			CALCULATE (
+			    AVERAGE ( Customer[Days Since Last Order] ),
+			    CROSSFILTER ( Orders[Customer Key], Customer[Customer Key], BOTH )
+			)
+		formatString: #,##0
+		displayFolder: Customers
+		lineageTag: 14c4c2dc-23cc-51cd-b7f1-b473aa013162
+
+	column Placeholder
+		dataType: int64
+		isHidden
+		lineageTag: 3e11aa68-594d-51fa-9248-e3ee1907a2a2
+		summarizeBy: none
+		sourceColumn: Placeholder
+
+	partition Measures = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Placeholder = Int64.Type], {{1}})
+				in
+				    Source
+
+	annotation PBI_ResultType = Table

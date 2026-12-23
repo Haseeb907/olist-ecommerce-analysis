@@ -1,0 +1,7 @@
+delivery,item_count,reviews,avg_score,bad_pct
+Late,1 item,5889,2.28,62.1
+Late,2 items,373,2.17,65.42
+Late,3+ items,107,2.13,68.22
+On time,1 item,80407,4.35,7.55
+On time,2 items,6000,3.91,19.72
+On time,3+ items,1787,3.67,25.35

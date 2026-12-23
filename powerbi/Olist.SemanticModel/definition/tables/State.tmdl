@@ -1,0 +1,33 @@
+table State
+	lineageTag: 0851183c-66ee-5f29-96ac-a4432fddc7fe
+
+	column 'State Code'
+		dataType: string
+		isKey
+		lineageTag: 03a47490-6b5d-5066-8973-fed0d4e184b7
+		summarizeBy: none
+		sourceColumn: State Code
+
+		annotation SummarizationSetBy = User
+
+	column State
+		dataType: string
+		lineageTag: 535f0fcc-f273-5f8a-b428-19d90eaf398f
+		summarizeBy: none
+		sourceColumn: State
+
+		annotation SummarizationSetBy = User
+
+	partition State = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(ProjectFolder & "data\processed\dim_state.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Renamed = Table.RenameColumns(Headers, {{"state", "State Code"}, {"state_name", "State"}}),
+				    EmptyToNull = Table.ReplaceValue(Renamed, "", null, Replacer.ReplaceValue, Table.ColumnNames(Renamed)),
+				    Typed = Table.TransformColumnTypes(EmptyToNull, {{"State Code", type text}, {"State", type text}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

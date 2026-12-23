@@ -1,0 +1,27 @@
+relationship 689754b1-dc9d-581e-a841-5d38daab8ad7
+	fromColumn: Orders.'Order Date'
+	toColumn: Date.Date
+
+relationship 606dceee-76cc-5a2c-92c2-2db7fc3d200a
+	fromColumn: Orders.'State Code'
+	toColumn: State.'State Code'
+
+relationship c3db42b5-a97a-541c-bb1d-1463261de635
+	fromColumn: Orders.'Customer Key'
+	toColumn: Customer.'Customer Key'
+
+relationship fb1f22e5-243a-59e8-8acf-29f905057a12
+	fromColumn: 'Order Items'.'Order Date'
+	toColumn: Date.Date
+
+relationship ac37087f-b622-58e6-801b-899bb24185dc
+	fromColumn: 'Order Items'.'State Code'
+	toColumn: State.'State Code'
+
+relationship 0cf4b39c-1b30-5669-ace1-1488ce0306f3
+	fromColumn: 'Order Items'.'Customer Key'
+	toColumn: Customer.'Customer Key'
+
+relationship 18b58d68-5e30-5477-9836-dd03e3bdafa9
+	fromColumn: 'Order Items'.'Category Key'
+	toColumn: Category.'Category Key'

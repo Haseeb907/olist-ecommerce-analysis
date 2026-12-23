@@ -1,0 +1,100 @@
+table Customer
+	lineageTag: 09faefd4-3fd6-516a-b435-959e973dbde3
+
+	column 'Customer Key'
+		dataType: int64
+		isKey
+		isHidden
+		formatString: 0
+		lineageTag: adfd1a80-1c6b-54b9-b023-8a151b758e2b
+		summarizeBy: none
+		sourceColumn: Customer Key
+
+		annotation SummarizationSetBy = User
+
+	column Segment
+		dataType: string
+		lineageTag: 4bcf33a8-a64a-5a40-9118-d55901986890
+		summarizeBy: none
+		sourceColumn: Segment
+
+		annotation SummarizationSetBy = User
+
+	column 'Orders per Customer'
+		dataType: string
+		lineageTag: 920978de-32f1-5919-94ec-bda2e93be2ff
+		summarizeBy: none
+		sourceColumn: Orders per Customer
+
+		annotation SummarizationSetBy = User
+
+	column 'Lifetime Orders'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: d1fb55c6-865b-5586-b516-06569f9668ea
+		summarizeBy: none
+		sourceColumn: Lifetime Orders
+
+		annotation SummarizationSetBy = User
+
+	column 'Days Since Last Order'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 09878bf8-ec37-501d-8cc6-00bbe3fa1c3f
+		summarizeBy: none
+		sourceColumn: Days Since Last Order
+
+		annotation SummarizationSetBy = User
+
+	column 'Lifetime Spend'
+		dataType: decimal
+		isHidden
+		formatString: #,##0.00
+		lineageTag: cd40d717-0053-5896-9150-b2eacbb7d207
+		summarizeBy: none
+		sourceColumn: Lifetime Spend
+
+		annotation SummarizationSetBy = User
+
+	column 'R Score'
+		dataType: int64
+		formatString: 0
+		lineageTag: 7439e9a8-0ce4-5e7b-bf14-a1a13cfc8b79
+		summarizeBy: none
+		sourceColumn: R Score
+
+		annotation SummarizationSetBy = User
+
+	column 'F Score'
+		dataType: int64
+		formatString: 0
+		lineageTag: d51f85c2-8ca0-5dc0-a79f-b205fff4b6fb
+		summarizeBy: none
+		sourceColumn: F Score
+
+		annotation SummarizationSetBy = User
+
+	column 'M Score'
+		dataType: int64
+		formatString: 0
+		lineageTag: ccb958db-ec7e-5287-945f-47b65956004a
+		summarizeBy: none
+		sourceColumn: M Score
+
+		annotation SummarizationSetBy = User
+
+	partition Customer = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(ProjectFolder & "data\processed\dim_customer.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Renamed = Table.RenameColumns(Headers, {{"customer_key", "Customer Key"}, {"segment", "Segment"}, {"orders_group", "Orders per Customer"}, {"frequency", "Lifetime Orders"}, {"recency", "Days Since Last Order"}, {"monetary", "Lifetime Spend"}, {"r_score", "R Score"}, {"f_score", "F Score"}, {"m_score", "M Score"}}),
+				    EmptyToNull = Table.ReplaceValue(Renamed, "", null, Replacer.ReplaceValue, Table.ColumnNames(Renamed)),
+				    Typed = Table.TransformColumnTypes(EmptyToNull, {{"Customer Key", Int64.Type}, {"Segment", type text}, {"Orders per Customer", type text}, {"Lifetime Orders", Int64.Type}, {"Days Since Last Order", Int64.Type}, {"Lifetime Spend", Currency.Type}, {"R Score", Int64.Type}, {"F Score", Int64.Type}, {"M Score", Int64.Type}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
