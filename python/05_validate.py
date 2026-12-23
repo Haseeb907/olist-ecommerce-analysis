@@ -64,6 +64,8 @@ for f in (MODEL / "tables").glob("*.tmdl"):
     fields[f.stem] = {c.strip("'") for c in re.findall(r"^\tcolumn ('[^']+'|\w+)", text, re.M)}
     measures |= {x.strip("'") for x in re.findall(r"^\tmeasure ('[^']+'|\w+)", text, re.M)}
     dax += re.findall(r"^\tmeasure .*?(?=^\t\tformatString)", text, re.M | re.S)
+reserved = [t for t in fields if t.strip().lower() == "measures"]
+check(not reserved, "no table uses the reserved name Measures")
 bad = []
 for body in dax:
     expr = body.split("=", 1)[1]

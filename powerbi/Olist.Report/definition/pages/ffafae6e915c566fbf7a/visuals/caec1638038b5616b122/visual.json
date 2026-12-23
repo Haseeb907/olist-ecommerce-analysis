@@ -39,13 +39,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "Key Measures"
                     }
                   },
                   "Property": "Average Order Value"
                 }
               },
-              "queryRef": "Measures.Average Order Value",
+              "queryRef": "Key Measures.Average Order Value",
               "nativeQueryRef": "Average Order Value"
             }
           ]

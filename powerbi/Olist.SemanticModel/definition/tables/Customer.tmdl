@@ -3,7 +3,6 @@ table Customer
 
 	column 'Customer Key'
 		dataType: int64
-		isKey
 		isHidden
 		formatString: 0
 		lineageTag: adfd1a80-1c6b-54b9-b023-8a151b758e2b

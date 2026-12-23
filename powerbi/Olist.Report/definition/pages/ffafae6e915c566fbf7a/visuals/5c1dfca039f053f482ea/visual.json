@@ -39,13 +39,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "Key Measures"
                     }
                   },
                   "Property": "Revenue"
                 }
               },
-              "queryRef": "Measures.Revenue",
+              "queryRef": "Key Measures.Revenue",
               "nativeQueryRef": "Revenue"
             }
           ]
@@ -57,13 +57,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "Key Measures"
                     }
                   },
                   "Property": "Revenue Last Year"
                 }
               },
-              "queryRef": "Measures.Revenue Last Year",
+              "queryRef": "Key Measures.Revenue Last Year",
               "nativeQueryRef": "Revenue Last Year"
             },
             {
@@ -71,13 +71,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "Key Measures"
                     }
                   },
                   "Property": "Revenue YoY %"
                 }
               },
-              "queryRef": "Measures.Revenue YoY %",
+              "queryRef": "Key Measures.Revenue YoY %",
               "nativeQueryRef": "Revenue YoY %"
             }
           ]

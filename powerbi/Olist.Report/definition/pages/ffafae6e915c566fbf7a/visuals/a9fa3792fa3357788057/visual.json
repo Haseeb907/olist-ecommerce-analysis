@@ -20,13 +20,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "Key Measures"
                     }
                   },
                   "Property": "Freight % of Revenue"
                 }
               },
-              "queryRef": "Measures.Freight % of Revenue",
+              "queryRef": "Key Measures.Freight % of Revenue",
               "nativeQueryRef": "Freight % of Revenue"
             }
           ]

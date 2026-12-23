@@ -57,13 +57,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "Key Measures"
                     }
                   },
                   "Property": "Bad Review %"
                 }
               },
-              "queryRef": "Measures.Bad Review %",
+              "queryRef": "Key Measures.Bad Review %",
               "nativeQueryRef": "Bad Review %"
             }
           ]
@@ -75,13 +75,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "Key Measures"
                     }
                   },
                   "Property": "Reviews"
                 }
               },
-              "queryRef": "Measures.Reviews",
+              "queryRef": "Key Measures.Reviews",
               "nativeQueryRef": "Reviews"
             }
           ]

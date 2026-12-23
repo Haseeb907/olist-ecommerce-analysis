@@ -39,13 +39,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "Key Measures"
                     }
                   },
                   "Property": "Revenue"
                 }
               },
-              "queryRef": "Measures.Revenue",
+              "queryRef": "Key Measures.Revenue",
               "nativeQueryRef": "Revenue"
             }
           ]
@@ -57,13 +57,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "Key Measures"
                     }
                   },
                   "Property": "Delivered Orders"
                 }
               },
-              "queryRef": "Measures.Delivered Orders",
+              "queryRef": "Key Measures.Delivered Orders",
               "nativeQueryRef": "Delivered Orders"
             },
             {
@@ -71,13 +71,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "Key Measures"
                     }
                   },
                   "Property": "Average Order Value"
                 }
               },
-              "queryRef": "Measures.Average Order Value",
+              "queryRef": "Key Measures.Average Order Value",
               "nativeQueryRef": "Average Order Value"
             }
           ]
@@ -90,7 +90,7 @@
               "Measure": {
                 "Expression": {
                   "SourceRef": {
-                    "Entity": "Measures"
+                    "Entity": "Key Measures"
                   }
                 },
                 "Property": "Revenue"
@@ -324,7 +324,7 @@
                       },
                       {
                         "Name": "m",
-                        "Entity": "Measures",
+                        "Entity": "Key Measures",
                         "Type": 0
                       }
                     ],

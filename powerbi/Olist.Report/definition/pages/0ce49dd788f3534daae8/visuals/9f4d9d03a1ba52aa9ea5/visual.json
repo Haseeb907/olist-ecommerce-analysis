@@ -20,13 +20,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "Key Measures"
                     }
                   },
                   "Property": "Average Delivery Days"
                 }
               },
-              "queryRef": "Measures.Average Delivery Days",
+              "queryRef": "Key Measures.Average Delivery Days",
               "nativeQueryRef": "Average Delivery Days"
             }
           ]

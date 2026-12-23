@@ -20,13 +20,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "Key Measures"
                     }
                   },
                   "Property": "Delivered Orders"
                 }
               },
-              "queryRef": "Measures.Delivered Orders",
+              "queryRef": "Key Measures.Delivered Orders",
               "nativeQueryRef": "Delivered Orders"
             }
           ]

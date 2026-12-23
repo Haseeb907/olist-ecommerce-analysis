@@ -35,13 +35,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "Key Measures"
                     }
                   },
                   "Property": "Deliveries"
                 }
               },
-              "queryRef": "Measures.Deliveries",
+              "queryRef": "Key Measures.Deliveries",
               "nativeQueryRef": "Deliveries",
               "displayName": "Deliveries"
             },
@@ -50,13 +50,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "Key Measures"
                     }
                   },
                   "Property": "Late Deliveries"
                 }
               },
-              "queryRef": "Measures.Late Deliveries",
+              "queryRef": "Key Measures.Late Deliveries",
               "nativeQueryRef": "Late Deliveries",
               "displayName": "Late"
             },
@@ -65,13 +65,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "Key Measures"
                     }
                   },
                   "Property": "Late Delivery %"
                 }
               },
-              "queryRef": "Measures.Late Delivery %",
+              "queryRef": "Key Measures.Late Delivery %",
               "nativeQueryRef": "Late Delivery %",
               "displayName": "Late %"
             },
@@ -80,13 +80,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "Key Measures"
                     }
                   },
                   "Property": "Average Delivery Days"
                 }
               },
-              "queryRef": "Measures.Average Delivery Days",
+              "queryRef": "Key Measures.Average Delivery Days",
               "nativeQueryRef": "Average Delivery Days",
               "displayName": "Avg days"
             },
@@ -95,13 +95,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "Key Measures"
                     }
                   },
                   "Property": "Average Review Score"
                 }
               },
-              "queryRef": "Measures.Average Review Score",
+              "queryRef": "Key Measures.Average Review Score",
               "nativeQueryRef": "Average Review Score",
               "displayName": "Avg score"
             },
@@ -110,13 +110,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "Key Measures"
                     }
                   },
                   "Property": "Bad Review %"
                 }
               },
-              "queryRef": "Measures.Bad Review %",
+              "queryRef": "Key Measures.Bad Review %",
               "nativeQueryRef": "Bad Review %",
               "displayName": "Bad reviews"
             }
@@ -130,7 +130,7 @@
               "Measure": {
                 "Expression": {
                   "SourceRef": {
-                    "Entity": "Measures"
+                    "Entity": "Key Measures"
                   }
                 },
                 "Property": "Late Delivery %"

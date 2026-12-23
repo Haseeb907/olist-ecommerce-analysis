@@ -1,5 +1,5 @@
-table Measures
-	lineageTag: 4a369416-5587-5e23-b5c9-6feb026a1c76
+table 'Key Measures'
+	lineageTag: d0b04028-2aed-5027-9f8f-068a8bc5906c
 
 	/// Item prices on delivered orders, without freight.
 	measure Revenue = CALCULATE ( SUM ( 'Order Items'[Price] ), 'Order Items'[Is Delivered] = 1 )
@@ -163,7 +163,7 @@ table Measures
 		summarizeBy: none
 		sourceColumn: Placeholder
 
-	partition Measures = m
+	partition 'Key Measures' = m
 		mode: import
 		source =
 				let

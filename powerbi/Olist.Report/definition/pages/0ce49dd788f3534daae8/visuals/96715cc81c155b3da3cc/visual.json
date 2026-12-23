@@ -20,13 +20,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "Key Measures"
                     }
                   },
                   "Property": "Late Delivery %"
                 }
               },
-              "queryRef": "Measures.Late Delivery %",
+              "queryRef": "Key Measures.Late Delivery %",
               "nativeQueryRef": "Late Delivery %"
             }
           ]

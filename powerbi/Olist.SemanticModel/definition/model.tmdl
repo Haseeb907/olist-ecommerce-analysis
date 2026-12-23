@@ -9,7 +9,7 @@ model Model
 
 annotation __PBI_TimeIntelligenceEnabled = 0
 
-annotation PBI_QueryOrder = ["ProjectFolder", "Orders", "Order Items", "Date", "State", "Category", "Customer", "Measures"]
+annotation PBI_QueryOrder = ["ProjectFolder", "Orders", "Order Items", "Date", "State", "Category", "Customer", "Key Measures"]
 
 ref table Orders
 ref table 'Order Items'
@@ -17,4 +17,4 @@ ref table Date
 ref table State
 ref table Category
 ref table Customer
-ref table Measures
+ref table 'Key Measures'

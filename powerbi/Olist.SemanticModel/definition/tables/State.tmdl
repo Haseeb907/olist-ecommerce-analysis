@@ -3,7 +3,6 @@ table State
 
 	column 'State Code'
 		dataType: string
-		isKey
 		lineageTag: 03a47490-6b5d-5066-8973-fed0d4e184b7
 		summarizeBy: none
 		sourceColumn: State Code

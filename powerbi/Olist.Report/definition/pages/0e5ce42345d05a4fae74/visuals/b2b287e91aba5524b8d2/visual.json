@@ -20,13 +20,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "Key Measures"
                     }
                   },
                   "Property": "Repeat Customer Revenue %"
                 }
               },
-              "queryRef": "Measures.Repeat Customer Revenue %",
+              "queryRef": "Key Measures.Repeat Customer Revenue %",
               "nativeQueryRef": "Repeat Customer Revenue %"
             }
           ]

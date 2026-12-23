@@ -20,13 +20,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "Key Measures"
                     }
                   },
                   "Property": "Average Review Score"
                 }
               },
-              "queryRef": "Measures.Average Review Score",
+              "queryRef": "Key Measures.Average Review Score",
               "nativeQueryRef": "Average Review Score"
             }
           ]

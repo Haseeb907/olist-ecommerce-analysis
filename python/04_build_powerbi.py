@@ -10,6 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PBI = ROOT / "powerbi"
 NAME = "Olist"
+MEASURE_TABLE = "Key Measures"  # never "Measures": Power BI reserves that name and refuses to open the file
 MODEL, REPORT = PBI / f"{NAME}.SemanticModel", PBI / f"{NAME}.Report"
 SCHEMA = "https://developer.microsoft.com/json-schemas/fabric"
 DEFAULT_FOLDER = "C:\\olist-ecommerce-analysis\\"
@@ -130,7 +131,7 @@ def tmdl_table(name, csv, cols):
         out.append("\tdataCategory: Time")
     for _, col, typ, opt in cols:
         out += ["", f"\tcolumn {q(col)}", f"\t\tdataType: {typ}"]
-        if opt.get("key"):
+        if opt.get("key") and name == "Date":  # only the date table needs a marked key
             out.append("\t\tisKey")
         if opt.get("hidden"):
             out.append("\t\tisHidden")
@@ -160,7 +161,7 @@ def tmdl_table(name, csv, cols):
 
 
 def tmdl_measures():
-    out = ["table Measures", f"\tlineageTag: {uid('Measures')}"]
+    out = [f"table {q(MEASURE_TABLE)}", f"\tlineageTag: {uid(MEASURE_TABLE)}"]
     for name, folder, fmt, desc, dax in MEASURES:
         out += ["", f"\t/// {desc}"]
         if "\n" in dax:
@@ -170,7 +171,7 @@ def tmdl_measures():
         out += [f"\t\tformatString: {fmt}", f"\t\tdisplayFolder: {folder}", f"\t\tlineageTag: {uid('m' + name)}"]
     out += ["", "\tcolumn Placeholder", "\t\tdataType: int64", "\t\tisHidden", f"\t\tlineageTag: {uid('Placeholder')}",
             "\t\tsummarizeBy: none", "\t\tsourceColumn: Placeholder", "",
-            "\tpartition Measures = m", "\t\tmode: import", "\t\tsource =", "\t\t\t\tlet",
+            f"\tpartition {q(MEASURE_TABLE)} = m", "\t\tmode: import", "\t\tsource =", "\t\t\t\tlet",
             "\t\t\t\t    Source = #table(type table [Placeholder = Int64.Type], {{1}})", "\t\t\t\tin", "\t\t\t\t    Source", "",
             "\tannotation PBI_ResultType = Table", ""]
     return "\n".join(out)
@@ -180,7 +181,7 @@ def build_model():
     shutil.rmtree(MODEL, ignore_errors=True)
     d = MODEL / "definition"
     write(d / "database.tmdl", "database\n\tcompatibilityLevel: 1601\n")
-    order = list(TABLES) + ["Measures"]
+    order = list(TABLES) + [MEASURE_TABLE]
     write(d / "model.tmdl", "\n".join([
         "model Model", "\tculture: en-US", "\tdefaultPowerBIDataSourceVersion: powerBI_V3", "\tdiscourageImplicitMeasures",
         "\tsourceQueryCulture: en-US", "\tdataAccessOptions", "\t\tlegacyRedirects", "\t\treturnErrorValuesAsNull", "",
@@ -194,9 +195,9 @@ def build_model():
         f"relationship {uid(f + c + t)}\n\tfromColumn: {q(f)}.{q(c)}\n\ttoColumn: {q(t)}.{q(k)}\n" for f, c, t, k in RELATIONSHIPS))
     for name, (csv, cols) in TABLES.items():
         write(d / "tables" / f"{name}.tmdl", tmdl_table(name, csv, cols))
-    write(d / "tables" / "Measures.tmdl", tmdl_measures())
+    write(d / "tables" / f"{MEASURE_TABLE}.tmdl", tmdl_measures())
     write(MODEL / "definition.pbism", {"$schema": f"{SCHEMA}/item/semanticModel/definitionProperties/1.0.0/schema.json",
-                                       "version": "4.2", "settings": {}})
+                                       "version": "4.0", "settings": {}})
     write(MODEL / ".pbi/editorSettings.json", {"$schema": f"{SCHEMA}/item/semanticModel/editorSettings/1.0.0/schema.json"})
     platform(MODEL, "SemanticModel")
 
@@ -238,13 +239,13 @@ def ref(field, source=None):
     """'Revenue' = a measure; 'Table.Column' = a column."""
     src = {"Source": source} if source else None
     if field in MEASURE_NAMES:
-        return {"Measure": {"Expression": {"SourceRef": src or {"Entity": "Measures"}}, "Property": field}}
+        return {"Measure": {"Expression": {"SourceRef": src or {"Entity": MEASURE_TABLE}}, "Property": field}}
     table, col = field.split(".")
     return {"Column": {"Expression": {"SourceRef": src or {"Entity": table}}, "Property": col}}
 
 
 def proj(field, label=None, active=False):
-    entity = "Measures." + field if field in MEASURE_NAMES else field
+    entity = f"{MEASURE_TABLE}.{field}" if field in MEASURE_NAMES else field
     p = {"field": ref(field), "queryRef": entity, "nativeQueryRef": field.split(".")[-1]}
     if active:
         p["active"] = True
@@ -267,7 +268,7 @@ def top_filter(key, field, measure, n):
     return {"name": uid(key + "top")[:20].replace("-", ""), "field": ref(field), "type": "TopN",
             "filter": {"Version": 2, "From": [
                 {"Name": "subquery", "Type": 2, "Expression": {"Subquery": {"Query": {
-                    "Version": 2, "From": [{"Name": "c", "Entity": table, "Type": 0}, {"Name": "m", "Entity": "Measures", "Type": 0}],
+                    "Version": 2, "From": [{"Name": "c", "Entity": table, "Type": 0}, {"Name": "m", "Entity": MEASURE_TABLE, "Type": 0}],
                     "Select": [{**ref(field, "c"), "Name": "field"}],
                     "OrderBy": [{"Direction": 2, "Expression": ref(measure, "m")}], "Top": n}}}},
                 {"Name": "c", "Entity": table, "Type": 0}],

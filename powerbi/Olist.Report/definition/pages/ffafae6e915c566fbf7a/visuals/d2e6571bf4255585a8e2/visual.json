@@ -20,13 +20,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "Key Measures"
                     }
                   },
                   "Property": "Growth Jan-Aug 2018 vs 2017"
                 }
               },
-              "queryRef": "Measures.Growth Jan-Aug 2018 vs 2017",
+              "queryRef": "Key Measures.Growth Jan-Aug 2018 vs 2017",
               "nativeQueryRef": "Growth Jan-Aug 2018 vs 2017"
             }
           ]

@@ -35,13 +35,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "Key Measures"
                     }
                   },
                   "Property": "Customers"
                 }
               },
-              "queryRef": "Measures.Customers",
+              "queryRef": "Key Measures.Customers",
               "nativeQueryRef": "Customers",
               "displayName": "Customers"
             },
@@ -50,13 +50,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "Key Measures"
                     }
                   },
                   "Property": "Revenue"
                 }
               },
-              "queryRef": "Measures.Revenue",
+              "queryRef": "Key Measures.Revenue",
               "nativeQueryRef": "Revenue",
               "displayName": "Revenue"
             },
@@ -65,13 +65,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "Key Measures"
                     }
                   },
                   "Property": "Revenue per Customer"
                 }
               },
-              "queryRef": "Measures.Revenue per Customer",
+              "queryRef": "Key Measures.Revenue per Customer",
               "nativeQueryRef": "Revenue per Customer",
               "displayName": "Revenue per customer"
             },
@@ -80,13 +80,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "Key Measures"
                     }
                   },
                   "Property": "Average Days Since Last Order"
                 }
               },
-              "queryRef": "Measures.Average Days Since Last Order",
+              "queryRef": "Key Measures.Average Days Since Last Order",
               "nativeQueryRef": "Average Days Since Last Order",
               "displayName": "Days since last order"
             },
@@ -95,13 +95,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "Key Measures"
                     }
                   },
                   "Property": "Average Review Score"
                 }
               },
-              "queryRef": "Measures.Average Review Score",
+              "queryRef": "Key Measures.Average Review Score",
               "nativeQueryRef": "Average Review Score",
               "displayName": "Avg review score"
             }
@@ -115,7 +115,7 @@
               "Measure": {
                 "Expression": {
                   "SourceRef": {
-                    "Entity": "Measures"
+                    "Entity": "Key Measures"
                   }
                 },
                 "Property": "Revenue"

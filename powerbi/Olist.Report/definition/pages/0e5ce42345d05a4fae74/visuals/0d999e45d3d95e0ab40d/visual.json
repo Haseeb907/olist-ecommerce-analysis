@@ -20,13 +20,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "Key Measures"
                     }
                   },
                   "Property": "Revenue per Customer"
                 }
               },
-              "queryRef": "Measures.Revenue per Customer",
+              "queryRef": "Key Measures.Revenue per Customer",
               "nativeQueryRef": "Revenue per Customer"
             }
           ]

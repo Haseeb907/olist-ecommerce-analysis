@@ -39,13 +39,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "Key Measures"
                     }
                   },
                   "Property": "Late Delivery %"
                 }
               },
-              "queryRef": "Measures.Late Delivery %",
+              "queryRef": "Key Measures.Late Delivery %",
               "nativeQueryRef": "Late Delivery %"
             }
           ]
@@ -57,13 +57,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "Key Measures"
                     }
                   },
                   "Property": "Deliveries"
                 }
               },
-              "queryRef": "Measures.Deliveries",
+              "queryRef": "Key Measures.Deliveries",
               "nativeQueryRef": "Deliveries"
             },
             {
@@ -71,13 +71,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "Key Measures"
                     }
                   },
                   "Property": "Late Deliveries"
                 }
               },
-              "queryRef": "Measures.Late Deliveries",
+              "queryRef": "Key Measures.Late Deliveries",
               "nativeQueryRef": "Late Deliveries"
             }
           ]

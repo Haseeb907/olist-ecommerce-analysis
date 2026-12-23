@@ -2,7 +2,7 @@
 
 You need Windows and the latest free Power BI Desktop (from the Microsoft Store).
 
-1. Extract the ZIP so that the project is at `C:\olist-ecommerce-analysis\`. Keep the path short.
+1. Extract the ZIP so that the project is at `C:\olist-ecommerce-analysis\`. Keep the path short. When you open that folder you should see `data` and `powerbi` straight away, not a second `olist-ecommerce-analysis` folder.
 2. Check that `C:\olist-ecommerce-analysis\data\processed\` contains 6 CSV files.
 3. Double-click `C:\olist-ecommerce-analysis\powerbi\Olist.pbip`.
 4. The charts are empty at first. Click **Home > Refresh**.

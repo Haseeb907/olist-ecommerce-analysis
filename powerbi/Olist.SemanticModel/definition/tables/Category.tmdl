@@ -3,7 +3,6 @@ table Category
 
 	column 'Category Key'
 		dataType: int64
-		isKey
 		isHidden
 		formatString: 0
 		lineageTag: bdf7dd7e-4de1-5c90-85c2-db4c026d24cb
