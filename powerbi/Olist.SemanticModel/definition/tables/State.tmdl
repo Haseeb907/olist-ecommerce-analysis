@@ -17,15 +17,23 @@ table State
 
 		annotation SummarizationSetBy = User
 
+	column Region
+		dataType: string
+		lineageTag: c7469f09-48b8-5e68-b8ee-b65bad3a0310
+		summarizeBy: none
+		sourceColumn: Region
+
+		annotation SummarizationSetBy = User
+
 	partition State = m
 		mode: import
 		source =
 				let
 				    Source = Csv.Document(File.Contents(ProjectFolder & "data\processed\dim_state.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
 				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
-				    Renamed = Table.RenameColumns(Headers, {{"state", "State Code"}, {"state_name", "State"}}),
+				    Renamed = Table.RenameColumns(Headers, {{"state", "State Code"}, {"state_name", "State"}, {"region", "Region"}}),
 				    EmptyToNull = Table.ReplaceValue(Renamed, "", null, Replacer.ReplaceValue, Table.ColumnNames(Renamed)),
-				    Typed = Table.TransformColumnTypes(EmptyToNull, {{"State Code", type text}, {"State", type text}}, "en-US")
+				    Typed = Table.TransformColumnTypes(EmptyToNull, {{"State Code", type text}, {"State", type text}, {"Region", type text}}, "en-US")
 				in
 				    Typed
 

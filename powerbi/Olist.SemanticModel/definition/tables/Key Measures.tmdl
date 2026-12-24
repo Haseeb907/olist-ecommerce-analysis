@@ -242,7 +242,7 @@ table 'Key Measures'
 		lineageTag: 00ac2fa4-b1a1-5619-9083-b3e5e71777c1
 
 	/// Line under the late share card.
-	measure 'Text Late Share' = "but only " & FORMAT ( DIVIDE ( CALCULATE ( [Reviews], Orders[Delivery Status] = "Late" ), [Reviews] ), "0.0%" ) & " of reviewed orders"
+	measure 'Text Late Share' = "from " & FORMAT ( DIVIDE ( CALCULATE ( [Reviews], Orders[Delivery Status] = "Late" ), [Reviews] ), "0.0%" ) & " of reviews"
 		displayFolder: Card text
 		lineageTag: b220f423-0e79-5d51-9726-ee28cfc29371
 

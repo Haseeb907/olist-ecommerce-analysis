@@ -131,6 +131,8 @@ def old_visual(v):
         single["syncGroup"] = vis["syncGroup"]
     single["objects"], single["vcObjects"] = vis.get("objects", {}), json.loads(dumps(vis.get("visualContainerObjects", {})))
     for link in single["vcObjects"].get("visualLink", []):  # page names have a prefix in the older format
+        if "navigationSection" not in link["properties"]:
+            continue
         target = link["properties"]["navigationSection"]["expr"]["Literal"]
         target["Value"] = "'ReportSection" + target["Value"][1:]
     pos = {k: p[k] for k in ("x", "y", "z", "width", "height", "tabOrder")}
@@ -142,6 +144,7 @@ def old_visual(v):
 
 
 def build(tool):
+    TARGET.unlink(missing_ok=True)  # never leave an old file behind if the build fails
     with tempfile.TemporaryDirectory() as tmp:
         d = Path(tmp) / "Olist"
         w = pbi.write
@@ -177,7 +180,6 @@ def build(tool):
                 box, config, filters = old_visual(v)
                 f = s / f"visualContainers/{k:05d}_{v['visual']['visualType']} ({v['name'][:5]})"
                 w(f / "visualContainer.json", box); w(f / "config.json", config); w(f / "filters.json", filters)
-        TARGET.unlink(missing_ok=True)
         out = Path(tmp) / "out.pbit"
         subprocess.run([tool, "compile", "-folder", str(d), "-outPath", str(out), "-format", "PBIT", "-overwrite"], check=True, timeout=100, stdin=subprocess.DEVNULL)
         shutil.copy(out, TARGET)

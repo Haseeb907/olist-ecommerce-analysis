@@ -23,6 +23,9 @@ STATES = {"AC": "Acre", "AL": "Alagoas", "AP": "Amapa", "AM": "Amazonas", "BA": 
           "RN": "Rio Grande do Norte", "RS": "Rio Grande do Sul", "RO": "Rondonia", "RR": "Roraima",
           "SC": "Santa Catarina", "SP": "Sao Paulo", "SE": "Sergipe", "TO": "Tocantins"}
 
+REGIONS = {"North": "AC AP AM PA RO RR TO", "Northeast": "AL BA CE MA PB PE PI RN SE", "Central-West": "DF GO MT MS",
+           "Southeast": "ES MG RJ SP", "South": "PR RS SC"}
+
 
 def read(name, dates=()):
     return pd.read_csv(RAW / name, parse_dates=list(dates), encoding="utf-8-sig")
@@ -172,10 +175,12 @@ lines["is_delivered"] = lines["is_delivered"].astype(int)
 fact_items = lines[["order_key", "order_item_id", "customer_key", "customer_state", "order_date",
                     "category_key", "is_delivered", "price", "freight_value"]].sort_values(["order_key", "order_item_id"])
 days = pd.date_range("2016-09-01", "2018-10-31")
-dim_date = pd.DataFrame({"date": days, "year": days.year, "month_no": days.month, "month": days.strftime("%b"),
+dim_date = pd.DataFrame({"date": days, "year": days.year, "month_no": days.month, "month": days.strftime("%b"), "quarter": "Q" + days.quarter.astype(str),
                          "month_start": days.to_period("M").to_timestamp(), "year_month": days.strftime("%Y-%m")})
 dim_date["complete_month"] = dim_date["year_month"].between("2017-01", "2018-08").astype(int)
 dim_state = pd.DataFrame({"state": list(STATES), "state_name": list(STATES.values())})
+dim_state["region"] = dim_state["state"].map({s: r for r, group in REGIONS.items() for s in group.split()})
+assert dim_state["region"].notna().all()
 dim_customer = people[["customer_key", "segment", "orders_group", "frequency", "recency", "monetary",
                        "r_score", "f_score", "m_score"]].copy()
 for c in ("recency", "r_score", "f_score", "m_score"):

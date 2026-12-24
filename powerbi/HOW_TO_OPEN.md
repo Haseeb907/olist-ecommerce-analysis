@@ -8,6 +8,8 @@
 
 `Olist_Dashboard.pbit` is not stored in Git, because it contains row-level data. Rebuild it with `python/06_build_single_file.py`.
 
+To stop charts from moving while you edit, turn on **View > Lock objects**. People who view the published report cannot move anything.
+
 In Power BI Desktop, hold **Ctrl** while you click a menu button. After publishing, a normal click works.
 
 ## Other way: the project files (PBIP)

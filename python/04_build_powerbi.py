@@ -59,9 +59,9 @@ TABLES = {
     # never call this table "Date": Power Query then reports a cyclic reference
     "Calendar": ("dim_date", [
         ("date", "Date", DATE, {"key": True}), ("year", "Year", INT, {}), ("month_no", "Month Number", INT, {"hidden": True}),
-        ("month", "Month", TXT, {"sort": "Month Number"}), ("month_start", "Month Start", DATE, {"format": "mmm yyyy"}),
+        ("month", "Month", TXT, {"sort": "Month Number"}), ("quarter", "Quarter", TXT, {}), ("month_start", "Month Start", DATE, {"format": "mmm yyyy"}),
         ("year_month", "Year Month", TXT, {}), ("complete_month", "Complete Month", INT, {"hidden": True})]),
-    "State": ("dim_state", [("state", "State Code", TXT, {"key": True}), ("state_name", "State", TXT, {})]),
+    "State": ("dim_state", [("state", "State Code", TXT, {"key": True}), ("state_name", "State", TXT, {}), ("region", "Region", TXT, {})]),
     "Category": ("dim_category", [("category_key", "Category Key", INT, {"key": True, "hidden": True}),
                                   ("category", "Category", TXT, {})]),
     "Customer": ("dim_customer", [
@@ -148,7 +148,7 @@ MEASURES = [  # (name, folder, format, description, DAX)
      '& FORMAT ( CALCULATE ( [Average Review Score], Orders[Delivery Status] = "On time" ), "0.00" )'),
     ("Text Bad", "Line under the bad review card.", 'FORMAT ( [Bad Reviews] + 0, "#,##0" ) & " of " & FORMAT ( [Reviews] + 0, "#,##0" ) & " reviews"'),
     ("Text Late Share", "Line under the late share card.",
-     '"but only " & FORMAT ( DIVIDE ( CALCULATE ( [Reviews], Orders[Delivery Status] = "Late" ), [Reviews] ), "0.0%" ) & " of reviewed orders"'),
+     '"from " & FORMAT ( DIVIDE ( CALCULATE ( [Reviews], Orders[Delivery Status] = "Late" ), [Reviews] ), "0.0%" ) & " of reviews"'),
     ("Text Customers", "Line under the customers card.", 'FORMAT ( [Delivered Orders] + 0, "#,##0" ) & " delivered orders"'),
     ("Text Repeat", "Line under the repeat customers card.", '"with 2 or more orders"'),
     ("Text Repeat Rate", "Line under the repeat rate card.", 'FORMAT ( 1 - [Repeat Customer %], "0.0%" ) & " bought only once"'),
@@ -346,24 +346,26 @@ PANEL = {"background": [props(show=True, color=color(WHITE), transparency=0)],
                               shadowSpread=1, shadowBlur=8, angle=90, shadowDistance=2)]}
 MENU = [("overview", "Overview"), ("sales", "Sales"), ("delivery", "Delivery"), ("customers", "Customers")]
 X0, WIDTH = 216, 1048                      # content area to the right of the sidebar
-ROW1, ROW2, ROW_H = 176, 446, 258          # two rows of charts
+ROW1, ROW2, ROW_H = 196, 456, 248          # two rows of charts
 
 
 class Page:
     def __init__(self, key, title, subtitle, slicers):
         self.key, self.title, self.visuals = key, title, []
         self.block("sidebar", 0, 0, 200, 720, NAVY)
-        self.text("brand", 8, 14, 184, 62, [("Olist", 18, True, WHITE), ("E-commerce Analysis", 10, False, SOFT)])
+        self.text("brand", 8, 8, 184, 68, [("Olist", 18, True, WHITE), ("E-commerce Analysis", 10, False, SOFT)])
         for n, (k, label) in enumerate(MENU):
-            self.button(k, label, 12, 92 + n * 40, 176, 34, k == key)
-        self.text("filters", 8, 268, 184, 28, [("FILTERS", 9, True, SOFT)])
-        for n, (label, field, sync) in enumerate(slicers):
-            self.add("slicer", "slicer" + field, 12, 298 + n * 72, 176, 64, roles={"Values": [proj(field, active=True)]}, title=label, sync=sync,
+            self.button(k, label, 12, 84 + n * 36, 176, 32, k == key)
+        self.text("filters", 8, 230, 184, 30, [("FILTERS", 9, True, SOFT)])
+        for n, (label, field, sync, limit) in enumerate(slicers):
+            self.add("slicer", "slicer" + field, 12, 262 + n * 66, 176, 60, roles={"Values": [proj(field, active=True)]}, title=label, sync=sync, filters=limit,
                      alt=f"Filter by {label}", container={**PLAIN, "background": PANEL["background"], "border": [props(show=True, color=color(WHITE), radius=6)]},
                      objects={"data": [props(mode="Dropdown")], "header": [props(show=False)],
+                              "general": [props(selfFilterEnabled=label in ("Customer state", "Product category"))],  # search box in long lists
                               "selection": [props(selectAllCheckboxEnabled=True, singleSelect=False)]})
-        self.text("source", 8, 640, 184, 72, [("Delivered orders, 2016-2018", 8, False, SOFT), ("Amounts in Brazilian reais (R$)", 8, False, SOFT)])
-        self.text("header", X0 - 6, 8, WIDTH, 58, [(title, 18, True, INK), (subtitle, 10, False, MUTED)])
+        self.clear(12, 262 + len(slicers) * 66 + 4)
+        self.text("source", 8, 646, 184, 66, [("Delivered orders, 2016-2018", 8, False, SOFT), ("Amounts in Brazilian reais (R$)", 8, False, SOFT)])
+        self.text("header", X0 - 6, 6, WIDTH + 12, 74, [(title, 18, True, INK), (subtitle, 10, False, MUTED)])
 
     def add(self, kind, key, x, y, w, h, roles=None, sort=None, objects=None, container=None, title=None, subtitle=None,
             filters=None, sync=None, alt=None, extra=None):
@@ -380,7 +382,7 @@ class Page:
         box["title"] = [props(show=True, text={"expr": ref(title)} if live else title, titleWrap=True,
                               **({"fontSize": 12} if live else {}))] if title else show(False)
         if subtitle:
-            box["subTitle"] = [props(show=True, text=subtitle, fontSize=9, fontColor=color(MUTED), titleWrap=True)]
+            box["subTitle"] = [props(show=True, text={"expr": ref(subtitle)} if subtitle.startswith("Text ") else subtitle, fontSize=9, fontColor=color(MUTED), titleWrap=True)]
         box["general"] = [props(altText=alt or subtitle or title or key)]
         v["visualContainerObjects"] = box
         if sync:
@@ -410,21 +412,28 @@ class Page:
                           "fill": [props(show=True), props(d, fillColor=color(BLUE if current else NAVY), transparency=0)],
                           "shape": [props(d, roundEdge={"expr": {"Literal": {"Value": "8L"}}})]})
 
+    def clear(self, x, y):
+        """One click removes every slicer choice on the page."""
+        d = {"id": "default"}
+        self.add("actionButton", "clear", x, y, 176, 30, alt="Clear all filters", extra={"howCreated": "InsertVisualButton"},
+                 container={**PLAIN, "visualLink": [props(show=True, type="ClearAllSlicers", tooltip="Clear all filters on this page")]},
+                 objects={"icon": [props(d, shapeType="blank"), props(show=False)],
+                          "text": [props(show=True), props(d, text="Clear all filters", fontColor=color(WHITE), fontSize=10)],
+                          "outline": [props(show=True), props(d, lineColor=color(SOFT), weight=1)],
+                          "fill": [props(show=True), props(d, fillColor=color(NAVY), transparency=0)],
+                          "shape": [props(d, roundEdge={"expr": {"Literal": {"Value": "8L"}}})]})
+
     def cards(self, items):
+        """Each number is ONE visual (label, detail, value), so its parts cannot be dragged apart."""
         gap = 12
         w = round((WIDTH - gap * (len(items) - 1)) / len(items))
         for n, (label, measure, units, precision, small, tone) in enumerate(items):
-            x = min(X0 + n * (w + gap), X0 + WIDTH - w)
-            self.text("panel" + measure, x, 72, w, 94, [("", 8, False, WHITE)], PANEL)
-            self.block("line" + measure, x + 10, 73, w - 20, 3, tone)
-            labels = dict(color=color(INK), fontSize=20, labelDisplayUnits=units, labelPrecision={"expr": {"Literal": {"Value": f"{precision}L"}}})
-            title = {**PLAIN}
-            self.add("card", "card" + measure, x + 2, 78, w - 4, 60, roles={"Values": [proj(measure)]}, title=label, container=title,
-                     objects={"labels": [props(**labels)], "categoryLabels": show(False)})
-            t = self.visuals[-1]["visual"]["visualContainerObjects"]["title"][0]["properties"]
-            t.update(alignment=lit("center"), fontSize=lit(10), fontColor=color(MUTED))
-            self.add("card", "small" + measure, x + 2, 138, w - 4, 26, roles={"Values": [proj(small)]}, alt=f"Detail for {label}",
-                     objects={"labels": [props(color=color(MUTED), fontSize=9)], "categoryLabels": show(False)})
+            labels = dict(color=color(tone), fontSize=22, labelDisplayUnits=units, labelPrecision={"expr": {"Literal": {"Value": f"{precision}L"}}})
+            self.add("card", "card" + measure, min(X0 + n * (w + gap), X0 + WIDTH - w), 84, w, 100, roles={"Values": [proj(measure)]},
+                     title=label, subtitle=small, alt=label, container=PANEL, objects={"labels": [props(**labels)], "categoryLabels": show(False)})
+            box = self.visuals[-1]["visual"]["visualContainerObjects"]
+            box["title"][0]["properties"].update(alignment=lit("center"), fontSize=lit(11), fontColor=color(INK))
+            box["subTitle"][0]["properties"].update(alignment=lit("center"))
 
     def chart(self, kind, key, box, title, category, values, sort, subtitle=None, series=None, tone=BLUE, labels=True, tips=(),
               filters=None, points=None, precision=None, units=0):
@@ -434,7 +443,7 @@ class Page:
         roles["Y"] = [proj(v) for v in values]
         if tips:
             roles["Tooltips"] = [proj(t) for t in tips]
-        lab = dict(show=labels, fontSize=9, color=color(INK), labelDisplayUnits=units)
+        lab = dict(show=labels, fontSize=9, color=color(INK), labelDisplayUnits=units, labelPosition="OutsideEnd")
         if precision is not None:
             lab["labelPrecision"] = {"expr": {"Literal": {"Value": f"{precision}L"}}}
         cat = dict(showAxisTitle=False, fontSize=9, labelColor=color(MUTED), gridlineShow=False)
@@ -448,11 +457,12 @@ class Page:
             obj["lineStyles"] = [props(strokeWidth=3 if kind == "areaChart" else 2, showMarker=False)]
         self.add(kind, key, *box, roles=roles, sort=sort, objects=obj, title=title, subtitle=subtitle, filters=filters, container=PANEL)
 
-    def table(self, key, box, title, columns, sort, subtitle=None, bars=(), flags=(), filters=None):
+    def table(self, key, box, title, columns, sort, widths, subtitle=None, bars=(), flags=(), filters=None):
         """bars: measures shown with data bars. flags: measures whose text color comes from 'Late Color'."""
         name = lambda m: f"{MEASURE_TABLE}.{m}"
         obj = {"grid": [props(gridHorizontal=True, gridHorizontalColor=color(GRID), gridVertical=False, rowPadding=3)],
-               "columnHeaders": [props(bold=True, fontColor=color(MUTED), backColor=color(WHITE), fontSize=9)],
+               "columnHeaders": [props(bold=True, fontColor=color(MUTED), backColor=color(WHITE), fontSize=9, autoSizeColumnWidth=False)],
+               "columnWidth": [props({"metadata": name(f) if f in MEASURE_NAMES else f}, value=w) for (f, _), w in zip(columns, widths)],
                "values": [props(fontSize=9, fontColorPrimary=color(INK), fontColorSecondary=color(INK), backColorPrimary=color(WHITE), backColorSecondary=color("#F8FAFC"))] +
                          [{"properties": {"fontColor": {"solid": {"color": {"expr": ref("Late Color")}}}},
                            "selector": {"data": [{"dataViewWildcard": {"matchingOption": 1}}], "metadata": name(m)}} for m in flags],
@@ -471,18 +481,19 @@ class Page:
 def pages():
     full = [value_filter("x", "Calendar.Complete Month", 0, 1)]
     asc = ("Calendar.Month Start", "Ascending")
-    year, state = ("Year", "Calendar.Year", "Year"), ("Customer state", "State.State", "State")
+    dated = [value_filter("b", "Orders.Delivery Timing Order", 4, 6)]
+    common = [("Year", "Calendar.Year", "Year", None), ("Quarter", "Calendar.Quarter", "Quarter", None),
+              ("Region", "State.Region", "Region", None), ("Customer state", "State.State", "State", None)]
     wide, narrow, half = 690, 346, 518
     xn, xh = X0 + wide + 12, X0 + half + 12
     late_pts = [props(is_value("Orders.Delivery Timing", b), fill=color(ORANGE)) for b in ("1-3 days late", "4-7 days late", "8+ days late")]
     status_pts = [props(is_value("Orders.Delivery Status", "On time"), fill=color(BLUE)),
                   props(is_value("Orders.Delivery Status", "Late"), fill=color(ORANGE))]
-    dated = [value_filter("b", "Orders.Delivery Timing Order", 4, 6)]
-    revenue = ("Revenue", "Revenue", 0, 2, "Text Revenue", BLUE)
-    orders = ("Delivered orders", "Delivered Orders", 1, 0, "Text Orders", BLUE)
-    late = ("Late deliveries", "Late Delivery %", 1, 1, "Text Late", ORANGE)
-    score = ("Average review (1 to 5)", "Average Review Score", 1, 2, "Text Score", BLUE)
-    repeat = ("Repeat customer rate", "Repeat Customer %", 1, 1, "Text Repeat Rate", BLUE)
+    revenue = ("Revenue", "Revenue", 0, 2, "Text Revenue", NAVY)
+    orders = ("Delivered orders", "Delivered Orders", 1, 0, "Text Orders", NAVY)
+    late = ("Late deliveries", "Late Delivery %", 1, 1, "Text Late", RUST)
+    score = ("Average review (1 to 5)", "Average Review Score", 1, 2, "Text Score", NAVY)
+    repeat = ("Repeat customer rate", "Repeat Customer %", 1, 1, "Text Repeat Rate", NAVY)
     order_tips = ["Delivered Orders", "Average Order Value", "Late Delivery %", "Average Review Score"]
 
     def revenue_chart(p, box):
@@ -493,11 +504,11 @@ def pages():
         p.chart("clusteredColumnChart", "bucket", box, "Insight Delivery", "Orders.Delivery Timing", ["Bad Review %"], ("Orders.Delivery Timing", "Ascending"),
                 subtitle="Bad reviews (1-2 stars) by delivery timing. Orange = late", precision=0, units=1, points=late_pts, tips=["Reviews", "Average Review Score"], filters=dated)
 
-    v = Page("overview", "What drives revenue, and why do customers leave bad reviews?", "Key results from about 96,000 delivered orders", [year, state])
+    v = Page("overview", "What drives revenue, and why do customers leave bad reviews?", "Key results from about 96,000 delivered orders", common)
     v.cards([revenue, orders, late, score, repeat])
-    revenue_chart(v, (X0, ROW1, half, 290))
-    timing_chart(v, (xh, ROW1, half, 290))
-    v.text("advicehead", X0 - 6, 472, WIDTH, 34, [("Recommendations (based on all data)", 13, True, INK)])
+    revenue_chart(v, (X0, ROW1, half, 272))
+    timing_chart(v, (xh, ROW1, half, 272))
+    v.text("advicehead", X0 - 6, 471, WIDTH, 38, [("Recommendations (based on all data)", 13, True, INK)])
     v.advice("a1", X0, 341, 1, "Cut late deliveries where most happen", "Rio de Janeiro and Sao Paulo have 51% of all late orders. Then work on Alagoas and Maranhao, which have the highest late rates.",
              "Measure: late delivery %")
     v.advice("a2", X0 + 353, 342, 2, "Ask for the review after delivery", "For 74.5% of late orders with a review, the survey was sent before the parcel arrived. Warn customers early when an order is delayed.",
@@ -505,22 +516,23 @@ def pages():
     v.advice("a3", X0 + 707, 341, 3, "Test a second-order offer", "14,483 recent high-value customers spent R$ 267 on average. Send them an offer and compare with a group that gets none.",
              "Measure: repeat customer rate")
 
-    s = Page("sales", "Sales", "Revenue = item prices on delivered orders, without freight", [year, state, ("Product category", "Category.Category", None)])
-    s.cards([revenue, orders, ("Average order value", "Average Order Value", 1, 2, "Text Order Value", BLUE),
-             ("Freight as % of revenue", "Freight % of Revenue", 1, 1, "Text Freight", BLUE)])
+    s = Page("sales", "Sales", "Revenue = item prices on delivered orders, without freight", common + [("Product category", "Category.Category", None, None)])
+    s.cards([revenue, orders, ("Average order value", "Average Order Value", 1, 2, "Text Order Value", NAVY),
+             ("Freight as % of revenue", "Freight % of Revenue", 1, 1, "Text Freight", NAVY)])
     revenue_chart(s, (X0, ROW1, wide, ROW_H))
-    s.chart("clusteredColumnChart", "ord", (xn, ROW1, narrow, 123), "Delivered orders per month", "Calendar.Month Start", ["Delivered Orders"], asc, labels=False, filters=full,
+    s.chart("clusteredColumnChart", "ord", (xn, ROW1, narrow, 118), "Delivered orders per month", "Calendar.Month Start", ["Delivered Orders"], asc, labels=False, filters=full,
             tips=["Revenue", "Average Order Value"])
-    s.chart("lineChart", "aov", (xn, ROW1 + 135, narrow, 123), "Average order value per month (R$)", "Calendar.Month Start", ["Average Order Value"], asc, labels=False, filters=full,
+    s.chart("lineChart", "aov", (xn, ROW1 + 130, narrow, 118), "Average order value per month (R$)", "Calendar.Month Start", ["Average Order Value"], asc, labels=False, filters=full,
             tips=["Revenue", "Delivered Orders"])
     s.chart("clusteredBarChart", "cat", (X0, ROW2, half, ROW_H), "Top 10 categories by revenue", "Category.Category", ["Revenue"], ("Revenue", "Descending"),
             precision=0, units=1000, tips=order_tips[:2], filters=[top_filter("cat", "Category.Category", "Revenue", 10)])
     s.chart("clusteredBarChart", "st", (xh, ROW2, half, ROW_H), "Top 10 states by revenue", "State.State", ["Revenue"], ("Revenue", "Descending"),
             precision=0, units=1000, tips=order_tips, filters=[top_filter("st", "State.State", "Revenue", 10)])
 
-    d = Page("delivery", "Delivery and reviews", "Late = delivered after the promised day. Bad review = 1 or 2 stars", [year, state, ("Sellers in the order", "Orders.Sellers in Order", None)])
-    d.cards([late, ("Average delivery days", "Average Delivery Days", 1, 1, "Text Days", BLUE), score,
-             ("Bad reviews", "Bad Review %", 1, 1, "Text Bad", ORANGE), ("Late share of bad reviews", "Bad Reviews from Late Orders %", 1, 1, "Text Late Share", ORANGE)])
+    d = Page("delivery", "Delivery and reviews", "Late = delivered after the promised day. Bad review = 1 or 2 stars",
+             common + [("Delivery status", "Orders.Delivery Status", None, dated)])
+    d.cards([late, ("Average delivery days", "Average Delivery Days", 1, 1, "Text Days", NAVY), score,
+             ("Bad reviews", "Bad Review %", 1, 1, "Text Bad", RUST), ("Late share of bad reviews", "Bad Reviews from Late Orders %", 1, 1, "Text Late Share", RUST)])
     timing_chart(d, (X0, ROW1, wide, ROW_H))
     d.chart("clusteredColumnChart", "sellers", (xn, ROW1, narrow, ROW_H), "Bad reviews by number of sellers", "Orders.Sellers in Order", ["Bad Review %"],
             ("Orders.Sellers in Order", "Ascending"), subtitle="Share of 1-2 star reviews. Orange = late", series="Orders.Delivery Status", precision=0, units=1, points=status_pts,
@@ -528,22 +540,22 @@ def pages():
     d.table("states", (X0, ROW2, wide, ROW_H), "Delivery and reviews by state",
             [("State.State", "State"), ("Deliveries", "Deliveries"), ("Late Deliveries", "Late"), ("Late Delivery %", "Late %"),
              ("Average Delivery Days", "Avg days"), ("Average Review Score", "Avg review"), ("Bad Review %", "Bad reviews")],
-            ("Late Delivery %", "Descending"), subtitle="Highest late % first. Orange = 10% or more late", bars=["Deliveries"], flags=["Late Delivery %"])
+            ("Late Delivery %", "Descending"), (150, 100, 70, 75, 85, 90, 95), subtitle="Highest late % first. Orange = 10% or more late", bars=["Deliveries"], flags=["Late Delivery %"])
     d.chart("lineChart", "late", (xn, ROW2, narrow, ROW_H), "Late delivery % by month", "Calendar.Month Start", ["Late Delivery %"], asc, tone=ORANGE, labels=False,
             subtitle="By the month the order was placed", tips=["Deliveries", "Late Deliveries", "Average Review Score"], filters=full)
 
     c = Page("customers", "Customers", "One customer = one real person. Segments use Recency, Frequency and Monetary value (RFM) from the full dataset",
-             [year, state, ("Customer segment", "Customer.Segment", None)])
-    c.cards([("Customers", "Customers", 1, 0, "Text Customers", BLUE), ("Repeat customers", "Repeat Customers", 1, 0, "Text Repeat", BLUE), repeat,
-             ("Revenue per customer", "Revenue per Customer", 1, 2, "Text Customer Value", BLUE),
-             ("Repeat customer revenue", "Repeat Customer Revenue %", 1, 1, "Text Repeat Revenue", BLUE)])
+             common + [("Customer segment", "Customer.Segment", None, None)])
+    c.cards([("Customers", "Customers", 1, 0, "Text Customers", NAVY), ("Repeat customers", "Repeat Customers", 1, 0, "Text Repeat", NAVY), repeat,
+             ("Revenue per customer", "Revenue per Customer", 1, 2, "Text Customer Value", NAVY),
+             ("Repeat customer revenue", "Repeat Customer Revenue %", 1, 1, "Text Repeat Revenue", NAVY)])
     c.chart("clusteredBarChart", "segr", (X0, ROW1, wide, ROW_H), "Insight Customers", "Customer.Segment", ["Revenue"], ("Revenue", "Descending"),
             subtitle="Revenue by customer segment (R$)", precision=0, units=1000, tips=["Customers", "Revenue per Customer"])
     c.chart("clusteredColumnChart", "freq", (xn, ROW1, narrow, ROW_H), "Customers by number of orders", "Customer.Orders per Customer", ["Customers"],
             ("Customer.Orders per Customer", "Ascending"), precision=0, units=1, tips=["Revenue", "Revenue per Customer"])
     c.table("segt", (X0, ROW2, wide, ROW_H), "Segment detail",
             [("Customer.Segment", "Segment"), ("Customers", "Customers"), ("Revenue", "Revenue"), ("Revenue per Customer", "Per customer"),
-             ("Average Days Since Last Order", "Days since order"), ("Average Review Score", "Avg review")], ("Revenue", "Descending"), bars=["Customers", "Revenue"])
+             ("Average Days Since Last Order", "Days since order"), ("Average Review Score", "Avg review")], ("Revenue", "Descending"), (160, 100, 120, 100, 105, 80), bars=["Customers", "Revenue"])
     c.text("guide", xn, ROW2, narrow, ROW_H, [("How to read the segments", 12, True, INK), ("", 6, False, MUTED),
            ("Recent: bought in the last months, top 40% by date.", 10, False, MUTED), ("Lapsed: has not bought for longer.", 10, False, MUTED),
            ("High value: top 40% by spend.", 10, False, MUTED), ("Repeat: 2 or more delivered orders.", 10, False, MUTED), ("", 6, False, MUTED),

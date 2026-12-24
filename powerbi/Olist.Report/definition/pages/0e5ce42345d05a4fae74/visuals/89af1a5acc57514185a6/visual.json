@@ -3,11 +3,11 @@
   "name": "89af1a5acc57514185a6",
   "position": {
     "x": 12,
-    "y": 442,
-    "z": 10000,
-    "height": 64,
+    "y": 526,
+    "z": 12000,
+    "height": 60,
     "width": 176,
-    "tabOrder": 10000
+    "tabOrder": 12000
   },
   "visual": {
     "visualType": "slicer",
@@ -52,6 +52,19 @@
         {
           "properties": {
             "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "selfFilterEnabled": {
               "expr": {
                 "Literal": {
                   "Value": "false"

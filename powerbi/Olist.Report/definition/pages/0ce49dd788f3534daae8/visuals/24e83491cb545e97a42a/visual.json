@@ -3,11 +3,11 @@
   "name": "24e83491cb545e97a42a",
   "position": {
     "x": 918,
-    "y": 446,
-    "z": 36000,
-    "height": 258,
+    "y": 456,
+    "z": 24000,
+    "height": 248,
     "width": 346,
-    "tabOrder": 36000
+    "tabOrder": 24000
   },
   "visual": {
     "visualType": "lineChart",
@@ -250,6 +250,13 @@
               "expr": {
                 "Literal": {
                   "Value": "0D"
+                }
+              }
+            },
+            "labelPosition": {
+              "expr": {
+                "Literal": {
+                  "Value": "'OutsideEnd'"
                 }
               }
             }

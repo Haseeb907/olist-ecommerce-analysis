@@ -3,11 +3,11 @@
   "name": "f51d72a7c3b95ae59970",
   "position": {
     "x": 216,
-    "y": 176,
-    "z": 32000,
-    "height": 290,
+    "y": 196,
+    "z": 20000,
+    "height": 272,
     "width": 518,
-    "tabOrder": 32000
+    "tabOrder": 20000
   },
   "visual": {
     "visualType": "areaChart",
@@ -264,6 +264,13 @@
               "expr": {
                 "Literal": {
                   "Value": "0D"
+                }
+              }
+            },
+            "labelPosition": {
+              "expr": {
+                "Literal": {
+                  "Value": "'OutsideEnd'"
                 }
               }
             }

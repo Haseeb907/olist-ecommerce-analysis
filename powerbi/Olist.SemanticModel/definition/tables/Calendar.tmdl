@@ -42,6 +42,14 @@ table Calendar
 
 		annotation SummarizationSetBy = User
 
+	column Quarter
+		dataType: string
+		lineageTag: c71498ff-71e0-5a39-a077-adb34e03ea25
+		summarizeBy: none
+		sourceColumn: Quarter
+
+		annotation SummarizationSetBy = User
+
 	column 'Month Start'
 		dataType: dateTime
 		formatString: mmm yyyy
@@ -77,9 +85,9 @@ table Calendar
 				let
 				    Source = Csv.Document(File.Contents(ProjectFolder & "data\processed\dim_date.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
 				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
-				    Renamed = Table.RenameColumns(Headers, {{"date", "Date"}, {"year", "Year"}, {"month_no", "Month Number"}, {"month", "Month"}, {"month_start", "Month Start"}, {"year_month", "Year Month"}, {"complete_month", "Complete Month"}}),
+				    Renamed = Table.RenameColumns(Headers, {{"date", "Date"}, {"year", "Year"}, {"month_no", "Month Number"}, {"month", "Month"}, {"quarter", "Quarter"}, {"month_start", "Month Start"}, {"year_month", "Year Month"}, {"complete_month", "Complete Month"}}),
 				    EmptyToNull = Table.ReplaceValue(Renamed, "", null, Replacer.ReplaceValue, Table.ColumnNames(Renamed)),
-				    Typed = Table.TransformColumnTypes(EmptyToNull, {{"Date", type date}, {"Year", Int64.Type}, {"Month Number", Int64.Type}, {"Month", type text}, {"Month Start", type date}, {"Year Month", type text}, {"Complete Month", Int64.Type}}, "en-US")
+				    Typed = Table.TransformColumnTypes(EmptyToNull, {{"Date", type date}, {"Year", Int64.Type}, {"Month Number", Int64.Type}, {"Month", type text}, {"Quarter", type text}, {"Month Start", type date}, {"Year Month", type text}, {"Complete Month", Int64.Type}}, "en-US")
 				in
 				    Typed
 

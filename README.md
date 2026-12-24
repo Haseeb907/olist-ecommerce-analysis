@@ -36,10 +36,10 @@ Open `powerbi/Olist_Dashboard.pbit` (one file with the data inside; not stored i
 
 | Page | Question | Slicers |
 |---|---|---|
-| Overview | What are the main results and recommendations? | Year, state |
-| Sales | What drives revenue? | Year, state, category |
-| Delivery | Why do customers leave bad reviews? | Year, state, sellers in the order |
-| Customers | Who buys, and who comes back? | Year, state, segment |
+| Overview | What are the main results and recommendations? | Year, quarter, region, state |
+| Sales | What drives revenue? | The same, plus category |
+| Delivery | Why do customers leave bad reviews? | The same, plus delivery status |
+| Customers | Who buys, and who comes back? | The same, plus segment |
 
 Orange always means "late" or "bad review". The model is a star schema: two fact tables (Orders, Order Items) and four dimensions (Calendar, State, Category, Customer), with 45 DAX measures. 18 of them write the text on the cards and the chart headlines, so the insights change with the slicers.
 

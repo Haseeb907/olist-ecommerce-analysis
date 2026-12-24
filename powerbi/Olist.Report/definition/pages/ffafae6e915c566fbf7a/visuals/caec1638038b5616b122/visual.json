@@ -3,11 +3,11 @@
   "name": "caec1638038b5616b122",
   "position": {
     "x": 918,
-    "y": 311,
-    "z": 31000,
-    "height": 123,
+    "y": 326,
+    "z": 22000,
+    "height": 118,
     "width": 346,
-    "tabOrder": 31000
+    "tabOrder": 22000
   },
   "visual": {
     "visualType": "lineChart",
@@ -236,6 +236,13 @@
               "expr": {
                 "Literal": {
                   "Value": "0D"
+                }
+              }
+            },
+            "labelPosition": {
+              "expr": {
+                "Literal": {
+                  "Value": "'OutsideEnd'"
                 }
               }
             }

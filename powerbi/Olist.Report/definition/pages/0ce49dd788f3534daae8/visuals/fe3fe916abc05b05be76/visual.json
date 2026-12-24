@@ -3,11 +3,11 @@
   "name": "fe3fe916abc05b05be76",
   "position": {
     "x": 918,
-    "y": 176,
-    "z": 34000,
-    "height": 258,
+    "y": 196,
+    "z": 22000,
+    "height": 248,
     "width": 346,
-    "tabOrder": 34000
+    "tabOrder": 22000
   },
   "visual": {
     "visualType": "clusteredColumnChart",
@@ -240,6 +240,13 @@
               "expr": {
                 "Literal": {
                   "Value": "1D"
+                }
+              }
+            },
+            "labelPosition": {
+              "expr": {
+                "Literal": {
+                  "Value": "'OutsideEnd'"
                 }
               }
             },
