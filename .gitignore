@@ -13,6 +13,7 @@ data/processed/*
 **/.pbi/localSettings.json
 **/.pbi/cache.abf
 *.pbix
+*.pbit
 # Python and Office
 .venv/
 __pycache__/

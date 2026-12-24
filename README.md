@@ -32,7 +32,7 @@ An end-to-end data analyst project on about 100,000 real orders from Olist, a Br
 
 ## Dashboard (Power BI)
 
-Open `powerbi/Olist.pbip`. Setup steps are in [powerbi/HOW_TO_OPEN.md](powerbi/HOW_TO_OPEN.md).
+Open `powerbi/Olist_Dashboard.pbit` (one file with the data inside; not stored in Git) or the project version `powerbi/Olist.pbip`. Steps are in [powerbi/HOW_TO_OPEN.md](powerbi/HOW_TO_OPEN.md).
 
 | Page | Question | Slicers |
 |---|---|---|
@@ -78,7 +78,7 @@ python python/03_build_excel.py
 python python/05_validate.py
 ```
 
-`python/04_build_powerbi.py` creates the Power BI project files. Running it again overwrites changes made in Power BI Desktop.
+`python/06_build_single_file.py` builds the single Power BI file with [pbi-tools](https://pbi.tools), and `python/07_validate_single_file.py` checks it. `python/04_build_powerbi.py` creates the Power BI project files. Running it again overwrites changes made in Power BI Desktop.
 
 ## Limits
 

@@ -1,5 +1,17 @@
 # Open the Power BI dashboard
 
+## Easiest way: one file
+
+1. Double-click `Olist_Dashboard.pbit`. The data is already inside, so it needs no folder path, CSV files or preview setting.
+2. Wait while the data loads. If a yellow bar appears, click **Apply changes** or **Refresh now**.
+3. Use **File > Save as** and save it as `Olist_Dashboard.pbix`. Use that file from then on.
+
+`Olist_Dashboard.pbit` is not stored in Git, because it contains row-level data. Rebuild it with `python/06_build_single_file.py`.
+
+## Other way: the project files (PBIP)
+
+Use this to see the report as text files in Git. It needs the preview feature described below.
+
 You need Windows and the latest free Power BI Desktop (from the Microsoft Store).
 
 1. Extract the ZIP so that the project is at `C:\olist-ecommerce-analysis\`. Keep the path short. When you open that folder you should see `data` and `powerbi` straight away, not a second `olist-ecommerce-analysis` folder.
@@ -13,7 +25,7 @@ You need Windows and the latest free Power BI Desktop (from the Microsoft Store)
 
 **Power BI says it cannot open the project?** Update Power BI Desktop. In older versions, open **File > Options and settings > Options > Preview features**, turn on the options for Power BI Project (.pbip) and the enhanced report format (PBIR), and restart.
 
-## Check these numbers after the refresh (no slicers selected)
+## Check these numbers after loading (no slicers selected)
 
 | Page | Card | Expected |
 |---|---|---|
@@ -34,5 +46,7 @@ You need Windows and the latest free Power BI Desktop (from the Microsoft Store)
 - All report files match Microsoft's published JSON schemas.
 - Every field used by a measure or chart exists, and no visuals overlap.
 - The files Power BI loads give the same totals as SQL, Python and Excel.
+
+- The single file was unpacked and its data gives the same totals too.
 
 **Not checked:** running the DAX measures and drawing the visuals. That needs Power BI Desktop.
