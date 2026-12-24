@@ -135,7 +135,10 @@ MEASURES = [  # (name, folder, format, description, DAX)
      "DIVIDE ( 1 + [Growth Jan-Aug 2018 vs 2017], 1 + [Orders Growth Jan-Aug] ) - 1"),
     ("Bad Review % Late", "Reviews", PCT, "Bad reviews on late orders.", "CALCULATE ( [Bad Review %], Orders[Delivery Status] = \"Late\" )"),
     ("Bad Review % On Time", "Reviews", PCT, "Bad reviews on on-time orders.", "CALCULATE ( [Bad Review %], Orders[Delivery Status] = \"On time\" )"),
-] + [(n, "Card text", None, d, x) for n, d, x in [
+] + [(f"Axis {n}", "Axis", "0", "Chart scale: longest bar plus 18%, so its label fits beside it.", f"MAXX ( VALUES ( {c} ), {x} ) * 1.18") for n, c, x in [
+    ("Category", "Category[Category]", "[Revenue]"), ("State", "State[State]", "[Revenue]"),
+    ("Segment", "Customer[Segment]", "[Revenue]"), ("Order Count", "Customer[Orders per Customer]", "[Customers]"),
+]] + [(n, "Card text", None, d, x) for n, d, x in [
     ("Text Revenue", "Line under the revenue card.", growth_text("[Growth Jan-Aug 2018 vs 2017]")),
     ("Text Orders", "Line under the orders card.", growth_text("[Orders Growth Jan-Aug]")),
     ("Text Order Value", "Line under the order value card.", growth_text("[Order Value Growth Jan-Aug]", "0.0")),
@@ -436,7 +439,7 @@ class Page:
             box["subTitle"][0]["properties"].update(alignment=lit("center"))
 
     def chart(self, kind, key, box, title, category, values, sort, subtitle=None, series=None, tone=BLUE, labels=True, tips=(),
-              filters=None, points=None, precision=None, units=0):
+              filters=None, points=None, precision=None, units=0, top=None):
         roles = {"Category": [proj(category, active=True)]}
         if series:
             roles["Series"] = [proj(series)]
@@ -449,10 +452,17 @@ class Page:
         cat = dict(showAxisTitle=False, fontSize=9, labelColor=color(MUTED), gridlineShow=False)
         if kind == "clusteredBarChart":
             cat["maxMarginFactor"] = {"expr": {"Literal": {"Value": "40L"}}}
+        val = dict(show=not labels, showAxisTitle=False, gridlineShow=not labels, gridlineColor=color(GRID), fontSize=9, labelColor=color(MUTED), start=0)
+        if top:  # a fixed maximum, or a measure that follows the slicers
+            val["end"] = {"expr": ref(top)} if top in MEASURE_NAMES else top
+        # a white background keeps a label readable if it still lands on a bar
+        lab.update(enableBackground=True, backgroundColor=color(WHITE), backgroundTransparency=15)
+        # one color per measure: line charts only take it with the measure named
+        named = [] if series else [props({"metadata": f"{MEASURE_TABLE}.{values[0]}"}, fill=color(tone))]
         obj = {"categoryAxis": [props(**cat)],
-               "valueAxis": [props(show=not labels, showAxisTitle=False, gridlineShow=not labels, gridlineColor=color(GRID), fontSize=9, labelColor=color(MUTED), start=0)],
+               "valueAxis": [props(**val)],
                "labels": [props(**lab)], "legend": [props(show=bool(series), position="Top", showTitle=False, fontSize=9, labelColor=color(MUTED))],
-               "dataPoint": ([] if series else [props(fill=color(tone))]) + (points or [])}
+               "dataPoint": ([] if series else [props(fill=color(tone))]) + (named if kind in ("lineChart", "areaChart") else []) + (points or [])}
         if kind in ("lineChart", "areaChart"):
             obj["lineStyles"] = [props(strokeWidth=3 if kind == "areaChart" else 2, showMarker=False)]
         self.add(kind, key, *box, roles=roles, sort=sort, objects=obj, title=title, subtitle=subtitle, filters=filters, container=PANEL)
@@ -502,7 +512,7 @@ def pages():
 
     def timing_chart(p, box):
         p.chart("clusteredColumnChart", "bucket", box, "Insight Delivery", "Orders.Delivery Timing", ["Bad Review %"], ("Orders.Delivery Timing", "Ascending"),
-                subtitle="Bad reviews (1-2 stars) by delivery timing. Orange = late", precision=0, units=1, points=late_pts, tips=["Reviews", "Average Review Score"], filters=dated)
+                subtitle="Bad reviews (1-2 stars) by delivery timing. Orange = late", precision=0, units=1, points=late_pts, top=1, tips=["Reviews", "Average Review Score"], filters=dated)
 
     v = Page("overview", "What drives revenue, and why do customers leave bad reviews?", "Key results from about 96,000 delivered orders", common)
     v.cards([revenue, orders, late, score, repeat])
@@ -519,15 +529,16 @@ def pages():
     s = Page("sales", "Sales", "Revenue = item prices on delivered orders, without freight", common + [("Product category", "Category.Category", None, None)])
     s.cards([revenue, orders, ("Average order value", "Average Order Value", 1, 2, "Text Order Value", NAVY),
              ("Freight as % of revenue", "Freight % of Revenue", 1, 1, "Text Freight", NAVY)])
-    revenue_chart(s, (X0, ROW1, wide, ROW_H))
-    s.chart("clusteredColumnChart", "ord", (xn, ROW1, narrow, 118), "Delivered orders per month", "Calendar.Month Start", ["Delivered Orders"], asc, labels=False, filters=full,
+    upper, y2, lower = 212, 420, 284  # taller bottom row, so all ten bars fit
+    revenue_chart(s, (X0, ROW1, wide, upper))
+    s.chart("clusteredColumnChart", "ord", (xn, ROW1, narrow, 100), "Delivered orders per month", "Calendar.Month Start", ["Delivered Orders"], asc, labels=False, filters=full,
             tips=["Revenue", "Average Order Value"])
-    s.chart("lineChart", "aov", (xn, ROW1 + 130, narrow, 118), "Average order value per month (R$)", "Calendar.Month Start", ["Average Order Value"], asc, labels=False, filters=full,
+    s.chart("lineChart", "aov", (xn, ROW1 + 112, narrow, 100), "Average order value per month (R$)", "Calendar.Month Start", ["Average Order Value"], asc, labels=False, filters=full,
             tips=["Revenue", "Delivered Orders"])
-    s.chart("clusteredBarChart", "cat", (X0, ROW2, half, ROW_H), "Top 10 categories by revenue", "Category.Category", ["Revenue"], ("Revenue", "Descending"),
-            precision=0, units=1000, tips=order_tips[:2], filters=[top_filter("cat", "Category.Category", "Revenue", 10)])
-    s.chart("clusteredBarChart", "st", (xh, ROW2, half, ROW_H), "Top 10 states by revenue", "State.State", ["Revenue"], ("Revenue", "Descending"),
-            precision=0, units=1000, tips=order_tips, filters=[top_filter("st", "State.State", "Revenue", 10)])
+    s.chart("clusteredBarChart", "cat", (X0, y2, half, lower), "Top 10 categories by revenue", "Category.Category", ["Revenue"], ("Revenue", "Descending"),
+            precision=0, units=1000, top="Axis Category", tips=order_tips[:2], filters=[top_filter("cat", "Category.Category", "Revenue", 10)])
+    s.chart("clusteredBarChart", "st", (xh, y2, half, lower), "Top 10 states by revenue", "State.State", ["Revenue"], ("Revenue", "Descending"),
+            precision=0, units=1000, top="Axis State", tips=order_tips, filters=[top_filter("st", "State.State", "Revenue", 10)])
 
     d = Page("delivery", "Delivery and reviews", "Late = delivered after the promised day. Bad review = 1 or 2 stars",
              common + [("Delivery status", "Orders.Delivery Status", None, dated)])
@@ -535,12 +546,12 @@ def pages():
              ("Bad reviews", "Bad Review %", 1, 1, "Text Bad", RUST), ("Late share of bad reviews", "Bad Reviews from Late Orders %", 1, 1, "Text Late Share", RUST)])
     timing_chart(d, (X0, ROW1, wide, ROW_H))
     d.chart("clusteredColumnChart", "sellers", (xn, ROW1, narrow, ROW_H), "Bad reviews by number of sellers", "Orders.Sellers in Order", ["Bad Review %"],
-            ("Orders.Sellers in Order", "Ascending"), subtitle="Share of 1-2 star reviews. Orange = late", series="Orders.Delivery Status", precision=0, units=1, points=status_pts,
+            ("Orders.Sellers in Order", "Ascending"), subtitle="Share of 1-2 star reviews. Orange = late", series="Orders.Delivery Status", precision=0, units=1, points=status_pts, top=1,
             tips=["Reviews"], filters=dated)
     d.table("states", (X0, ROW2, wide, ROW_H), "Delivery and reviews by state",
             [("State.State", "State"), ("Deliveries", "Deliveries"), ("Late Deliveries", "Late"), ("Late Delivery %", "Late %"),
              ("Average Delivery Days", "Avg days"), ("Average Review Score", "Avg review"), ("Bad Review %", "Bad reviews")],
-            ("Late Delivery %", "Descending"), (150, 100, 70, 75, 85, 90, 95), subtitle="Highest late % first. Orange = 10% or more late", bars=["Deliveries"], flags=["Late Delivery %"])
+            ("Late Delivery %", "Descending"), (135, 90, 60, 65, 80, 85, 95), subtitle="Highest late % first. Orange = 10% or more late", bars=["Deliveries"], flags=["Late Delivery %"])
     d.chart("lineChart", "late", (xn, ROW2, narrow, ROW_H), "Late delivery % by month", "Calendar.Month Start", ["Late Delivery %"], asc, tone=ORANGE, labels=False,
             subtitle="By the month the order was placed", tips=["Deliveries", "Late Deliveries", "Average Review Score"], filters=full)
 
@@ -550,9 +561,9 @@ def pages():
              ("Revenue per customer", "Revenue per Customer", 1, 2, "Text Customer Value", NAVY),
              ("Repeat customer revenue", "Repeat Customer Revenue %", 1, 1, "Text Repeat Revenue", NAVY)])
     c.chart("clusteredBarChart", "segr", (X0, ROW1, wide, ROW_H), "Insight Customers", "Customer.Segment", ["Revenue"], ("Revenue", "Descending"),
-            subtitle="Revenue by customer segment (R$)", precision=0, units=1000, tips=["Customers", "Revenue per Customer"])
+            subtitle="Revenue by customer segment (R$)", precision=0, units=1000, top="Axis Segment", tips=["Customers", "Revenue per Customer"])
     c.chart("clusteredColumnChart", "freq", (xn, ROW1, narrow, ROW_H), "Customers by number of orders", "Customer.Orders per Customer", ["Customers"],
-            ("Customer.Orders per Customer", "Ascending"), precision=0, units=1, tips=["Revenue", "Revenue per Customer"])
+            ("Customer.Orders per Customer", "Ascending"), precision=0, units=1, top="Axis Order Count", tips=["Revenue", "Revenue per Customer"])
     c.table("segt", (X0, ROW2, wide, ROW_H), "Segment detail",
             [("Customer.Segment", "Segment"), ("Customers", "Customers"), ("Revenue", "Revenue"), ("Revenue per Customer", "Per customer"),
              ("Average Days Since Last Order", "Days since order"), ("Average Review Score", "Avg review")], ("Revenue", "Descending"), (160, 100, 120, 100, 105, 80), bars=["Customers", "Revenue"])

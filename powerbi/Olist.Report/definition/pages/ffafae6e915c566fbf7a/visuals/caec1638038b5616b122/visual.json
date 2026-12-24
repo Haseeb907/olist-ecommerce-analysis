@@ -3,9 +3,9 @@
   "name": "caec1638038b5616b122",
   "position": {
     "x": 918,
-    "y": 326,
+    "y": 308,
     "z": 22000,
-    "height": 118,
+    "height": 100,
     "width": 346,
     "tabOrder": 22000
   },
@@ -245,6 +245,31 @@
                   "Value": "'OutsideEnd'"
                 }
               }
+            },
+            "enableBackground": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "backgroundColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FFFFFF'"
+                    }
+                  }
+                }
+              }
+            },
+            "backgroundTransparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "15D"
+                }
+              }
             }
           }
         }
@@ -308,6 +333,24 @@
                 }
               }
             }
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#257DE0'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Key Measures.Average Order Value"
           }
         }
       ],

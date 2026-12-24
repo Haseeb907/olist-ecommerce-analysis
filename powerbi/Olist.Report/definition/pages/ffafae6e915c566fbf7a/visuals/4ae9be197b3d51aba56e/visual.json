@@ -3,9 +3,9 @@
   "name": "4ae9be197b3d51aba56e",
   "position": {
     "x": 746,
-    "y": 456,
+    "y": 420,
     "z": 24000,
-    "height": 248,
+    "height": 284,
     "width": 518,
     "tabOrder": 24000
   },
@@ -235,6 +235,18 @@
                   "Value": "0D"
                 }
               }
+            },
+            "end": {
+              "expr": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Key Measures"
+                    }
+                  },
+                  "Property": "Axis State"
+                }
+              }
             }
           }
         }
@@ -285,6 +297,31 @@
               "expr": {
                 "Literal": {
                   "Value": "0L"
+                }
+              }
+            },
+            "enableBackground": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "backgroundColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FFFFFF'"
+                    }
+                  }
+                }
+              }
+            },
+            "backgroundTransparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "15D"
                 }
               }
             }

@@ -38,7 +38,7 @@ Open `powerbi/Olist_Dashboard.pbit` (one file with the data inside; not stored i
 | Delivery | Why do customers leave bad reviews? | The same, plus delivery status |
 | Customers | Who buys, and who comes back? | The same, plus segment |
 
-Orange marks late deliveries and bad reviews. The model is a star schema: two fact tables (Orders, Order Items) and four dimensions (Calendar, State, Category, Customer), with 45 DAX measures. 18 of them write the text on the cards and the chart headlines, so the insights change with the slicers.
+Orange marks late deliveries and bad reviews. The model is a star schema: two fact tables (Orders, Order Items) and four dimensions (Calendar, State, Category, Customer), with 49 DAX measures. 18 of them write the text on the cards and the chart headlines, so the insights change with the slicers.
 
 ## Findings
 
