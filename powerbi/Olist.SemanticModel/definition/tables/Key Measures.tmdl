@@ -156,6 +156,159 @@ table 'Key Measures'
 		displayFolder: Customers
 		lineageTag: 14c4c2dc-23cc-51cd-b7f1-b473aa013162
 
+	/// Delivered orders, January to August 2018 against 2017.
+	measure 'Orders Growth Jan-Aug' =
+			VAR Orders2017 =
+			    CALCULATE ( [Delivered Orders], REMOVEFILTERS ( 'Calendar' ), 'Calendar'[Year] = 2017, 'Calendar'[Month Number] <= 8 )
+			VAR Orders2018 =
+			    CALCULATE ( [Delivered Orders], REMOVEFILTERS ( 'Calendar' ), 'Calendar'[Year] = 2018, 'Calendar'[Month Number] <= 8 )
+			RETURN
+			    DIVIDE ( Orders2018 - Orders2017, Orders2017 )
+		formatString: 0.0%
+		displayFolder: Sales
+		lineageTag: e2f2d1ec-1a65-5a81-9501-5f9a6637cf5a
+
+	/// Average order value, January to August 2018 against 2017.
+	measure 'Order Value Growth Jan-Aug' = DIVIDE ( 1 + [Growth Jan-Aug 2018 vs 2017], 1 + [Orders Growth Jan-Aug] ) - 1
+		formatString: 0.0%
+		displayFolder: Sales
+		lineageTag: 07acead3-3c28-5fc3-a0b6-0bf85ea35743
+
+	/// Bad reviews on late orders.
+	measure 'Bad Review % Late' = CALCULATE ( [Bad Review %], Orders[Delivery Status] = "Late" )
+		formatString: 0.0%
+		displayFolder: Reviews
+		lineageTag: 4899dc9d-5f8e-5a29-9689-5b7200994364
+
+	/// Bad reviews on on-time orders.
+	measure 'Bad Review % On Time' = CALCULATE ( [Bad Review %], Orders[Delivery Status] = "On time" )
+		formatString: 0.0%
+		displayFolder: Reviews
+		lineageTag: b2f52e84-b332-599f-aeac-f5b70298e5a1
+
+	/// Line under the revenue card.
+	measure 'Text Revenue' =
+			IF (
+			    ISBLANK ( [Growth Jan-Aug 2018 vs 2017] ),
+			    "No 2017 data to compare",
+			    FORMAT ( [Growth Jan-Aug 2018 vs 2017], "+0%;-0%;0%" ) & " vs Jan-Aug 2017"
+			)
+		displayFolder: Card text
+		lineageTag: 9403b67f-68eb-5703-88fa-5dd6b3d9baa1
+
+	/// Line under the orders card.
+	measure 'Text Orders' =
+			IF (
+			    ISBLANK ( [Orders Growth Jan-Aug] ),
+			    "No 2017 data to compare",
+			    FORMAT ( [Orders Growth Jan-Aug], "+0%;-0%;0%" ) & " vs Jan-Aug 2017"
+			)
+		displayFolder: Card text
+		lineageTag: db2b2c7f-551e-50d6-9d1d-4f0c60abdab1
+
+	/// Line under the order value card.
+	measure 'Text Order Value' =
+			IF (
+			    ISBLANK ( [Order Value Growth Jan-Aug] ),
+			    "No 2017 data to compare",
+			    FORMAT ( [Order Value Growth Jan-Aug], "+0.0%;-0.0%;0.0%" ) & " vs Jan-Aug 2017"
+			)
+		displayFolder: Card text
+		lineageTag: 761a3c8e-f622-5f0e-8fb2-67524b8e8a3a
+
+	/// Line under the freight card.
+	measure 'Text Freight' = "R$ " & FORMAT ( [Freight Charged], "#,##0" ) & " freight charged"
+		displayFolder: Card text
+		lineageTag: 36a20819-7dcd-5e89-bbe2-31118d66d6ef
+
+	/// Line under the late delivery card.
+	measure 'Text Late' = FORMAT ( [Late Deliveries] + 0, "#,##0" ) & " of " & FORMAT ( [Deliveries] + 0, "#,##0" ) & " deliveries"
+		displayFolder: Card text
+		lineageTag: fa1b726f-06e1-5ea8-bdb7-01f6f6766dc7
+
+	/// Line under the delivery time card.
+	measure 'Text Days' = "Late orders: " & FORMAT ( CALCULATE ( [Average Delivery Days], Orders[Delivery Status] = "Late" ), "0.0" ) & " days"
+		displayFolder: Card text
+		lineageTag: 8f55be16-8e3c-53d2-ba79-c111de815ed4
+
+	/// Line under the review score card.
+	measure 'Text Score' = "Late " & FORMAT ( CALCULATE ( [Average Review Score], Orders[Delivery Status] = "Late" ), "0.00" ) & "  |  On time " & FORMAT ( CALCULATE ( [Average Review Score], Orders[Delivery Status] = "On time" ), "0.00" )
+		displayFolder: Card text
+		lineageTag: 7531eef3-0407-5d8a-a1a7-98c36aa2f5dc
+
+	/// Line under the bad review card.
+	measure 'Text Bad' = FORMAT ( [Bad Reviews] + 0, "#,##0" ) & " of " & FORMAT ( [Reviews] + 0, "#,##0" ) & " reviews"
+		displayFolder: Card text
+		lineageTag: 00ac2fa4-b1a1-5619-9083-b3e5e71777c1
+
+	/// Line under the late share card.
+	measure 'Text Late Share' = "but only " & FORMAT ( DIVIDE ( CALCULATE ( [Reviews], Orders[Delivery Status] = "Late" ), [Reviews] ), "0.0%" ) & " of reviewed orders"
+		displayFolder: Card text
+		lineageTag: b220f423-0e79-5d51-9726-ee28cfc29371
+
+	/// Line under the customers card.
+	measure 'Text Customers' = FORMAT ( [Delivered Orders] + 0, "#,##0" ) & " delivered orders"
+		displayFolder: Card text
+		lineageTag: 28259789-15ed-50eb-8c4d-7a0feb5f9c2f
+
+	/// Line under the repeat customers card.
+	measure 'Text Repeat' = "with 2 or more orders"
+		displayFolder: Card text
+		lineageTag: d21f6539-62d7-5787-8f6c-433fe1a5aaed
+
+	/// Line under the repeat rate card.
+	measure 'Text Repeat Rate' = FORMAT ( 1 - [Repeat Customer %], "0.0%" ) & " bought only once"
+		displayFolder: Card text
+		lineageTag: 0556901b-b8e6-55d3-ab38-2c8bfbf7b4c6
+
+	/// Line under the revenue per customer card.
+	measure 'Text Customer Value' = "Repeat customers: R$ " & FORMAT ( CALCULATE ( [Revenue per Customer], Customer[Lifetime Orders] > 1 ), "#,##0" )
+		displayFolder: Card text
+		lineageTag: c538300f-46fe-5c7f-a881-fb76092c5cf8
+
+	/// Line under the repeat revenue card.
+	measure 'Text Repeat Revenue' = "R$ " & FORMAT ( CALCULATE ( [Revenue], Customer[Lifetime Orders] > 1 ) + 0, "#,##0" )
+		displayFolder: Card text
+		lineageTag: 5972f2b7-01e1-50d6-9ca1-cf9aefc77f40
+
+	/// Headline on the main sales chart. Changes with the slicers.
+	measure 'Insight Sales' =
+			VAR RevenueGrowth = [Growth Jan-Aug 2018 vs 2017]
+			VAR OrderGrowth = [Orders Growth Jan-Aug]
+			VAR ValueGrowth = [Order Value Growth Jan-Aug]
+			RETURN
+			    IF (
+			        ISBLANK ( RevenueGrowth ),
+			        "Not enough data to compare 2017 and 2018",
+			        "Revenue " & FORMAT ( RevenueGrowth, "+0%;-0%;0%" ) & ", orders " & FORMAT ( OrderGrowth, "+0%;-0%;0%" )
+			            & ", average order value " & FORMAT ( ValueGrowth, "+0.0%;-0.0%;0.0%" )
+			    )
+		displayFolder: Card text
+		lineageTag: 6a1b391b-1c62-5120-a56b-9f96bd803a23
+
+	/// Headline on the main review chart. Changes with the slicers.
+	measure 'Insight Delivery' =
+			VAR LateBad = [Bad Review % Late]
+			VAR OnTimeBad = [Bad Review % On Time]
+			RETURN
+			    IF (
+			        ISBLANK ( LateBad ) || ISBLANK ( OnTimeBad ),
+			        "Not enough reviews to compare late and on-time orders",
+			        FORMAT ( LateBad, "0%" ) & " of late orders get a bad review, against " & FORMAT ( OnTimeBad, "0%" ) & " on time"
+			    )
+		displayFolder: Card text
+		lineageTag: e3bd60a0-2a91-5c16-b219-407f311e060d
+
+	/// Headline on the main customer chart. Changes with the slicers.
+	measure 'Insight Customers' = FORMAT ( [Repeat Customer %] + 0, "0.0%" ) & " of customers bought again and brought " & FORMAT ( [Repeat Customer Revenue %] + 0, "0.0%" ) & " of revenue"
+		displayFolder: Card text
+		lineageTag: d2a46592-8216-54e0-9d8e-03dde3156771
+
+	/// Orange text when 10% or more of deliveries are late.
+	measure 'Late Color' = IF ( [Late Delivery %] >= 0.1, "#B5470B", "#1B2430" )
+		displayFolder: Card text
+		lineageTag: 5c4832d8-fa91-57a7-9155-6289c9ad349d
+
 	column Placeholder
 		dataType: int64
 		isHidden

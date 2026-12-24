@@ -63,7 +63,7 @@ for f in (MODEL / "tables").glob("*.tmdl"):
     text = f.read_text(encoding="utf-8")
     fields[f.stem] = {c.strip("'") for c in re.findall(r"^\tcolumn ('[^']+'|\w+)", text, re.M)}
     measures |= {x.strip("'") for x in re.findall(r"^\tmeasure ('[^']+'|\w+)", text, re.M)}
-    dax += re.findall(r"^\tmeasure .*?(?=^\t\tformatString)", text, re.M | re.S)
+    dax += re.findall(r"^\tmeasure .*?(?=^\t\t(?:formatString|displayFolder))", text, re.M | re.S)
 reserved = [t for t in fields if t.strip().lower() in ("measures", "date")]
 check(not reserved, "no table is called Measures or Date (Power BI problems)")
 bad = []
@@ -105,9 +105,15 @@ print("4. Page layout")
 for page in REPORT.glob("definition/pages/*/page.json"):
     pos = [{"x": -1, "y": -1, "width": 0, "height": 0, **json.loads(v.read_text())["position"]} for v in page.parent.glob("visuals/*/visual.json")]
     inside = all(p["x"] >= 0 and p["y"] >= 0 and p["x"] + p["width"] <= 1280 and p["y"] + p["height"] <= 720 for p in pos)
-    hit = any(a["x"] < b["x"] + b["width"] and b["x"] < a["x"] + a["width"] and a["y"] < b["y"] + b["height"] and b["y"] < a["y"] + a["height"]
-              for n, a in enumerate(pos) for b in pos[n + 1:])
-    check(inside and not hit, f"{json.loads(page.read_text())['displayName']}: {len(pos)} visuals fit the page without overlap")
+    def clash(a, b):
+        """Visuals may sit fully on top of a panel, but must not partly cover each other."""
+        apart = a["x"] >= b["x"] + b["width"] or b["x"] >= a["x"] + a["width"] or a["y"] >= b["y"] + b["height"] or b["y"] >= a["y"] + a["height"]
+        within = lambda p, q: (p["x"] >= q["x"] and p["y"] >= q["y"] and p["x"] + p["width"] <= q["x"] + q["width"] and p["y"] + p["height"] <= q["y"] + q["height"]
+                               and p["z"] > q["z"])
+        return not (apart or within(a, b) or within(b, a))
+
+    hit = [(a, b) for n, a in enumerate(pos) for b in pos[n + 1:] if clash(a, b)]
+    check(inside and not hit, f"{json.loads(page.read_text())['displayName']}: {len(pos)} visuals fit the page and none cut into each other {hit[:2] or ''}")
 
 # ---------- 5. Microsoft JSON schemas ----------
 if len(sys.argv) > 1:

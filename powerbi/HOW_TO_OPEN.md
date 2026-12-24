@@ -8,6 +8,8 @@
 
 `Olist_Dashboard.pbit` is not stored in Git, because it contains row-level data. Rebuild it with `python/06_build_single_file.py`.
 
+In Power BI Desktop, hold **Ctrl** while you click a menu button. After publishing, a normal click works.
+
 ## Other way: the project files (PBIP)
 
 Use this to see the report as text files in Git. It needs the preview feature described below.
@@ -32,11 +34,11 @@ You need Windows and the latest free Power BI Desktop (from the Microsoft Store)
 | Sales | Revenue | R$ 13.22M |
 | Sales | Delivered orders | 96,478 |
 | Sales | Average order value | R$ 137.04 |
-| Sales | Growth, Jan-Aug 2018 vs 2017 | 141.1% |
+| Sales | Text under Revenue | +141% vs Jan-Aug 2017 |
 | Delivery | Late deliveries | 6.8% |
 | Delivery | Average review score | 4.16 |
 | Delivery | Bad reviews | 12.8% |
-| Delivery | Bad reviews from late orders | 32.5% |
+| Delivery | Late share of bad reviews | 32.5% |
 | Customers | Customers | 93,358 |
 | Customers | Repeat customer rate | 3.0% |
 

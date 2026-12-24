@@ -85,7 +85,7 @@ def model():
         "name": pbi.MEASURE_TABLE, "lineageTag": pbi.uid(pbi.MEASURE_TABLE),
         "columns": [{"name": "Placeholder", "dataType": "int64", "isHidden": True, "sourceColumn": "Placeholder", "summarizeBy": "none",
                      "lineageTag": pbi.uid("Placeholder")}],
-        "measures": [{"name": n, "description": d, "expression": x.split("\n") if "\n" in x else x, "formatString": f,
+        "measures": [{"name": n, "description": d, "expression": x.split("\n") if "\n" in x else x, **({"formatString": f} if f else {}),
                       "displayFolder": g, "lineageTag": pbi.uid("m" + n)} for n, g, f, d, x in pbi.MEASURES],
         "partitions": [{"name": pbi.MEASURE_TABLE, "mode": "import", "source": {"type": "m", "expression": [
             "let", "    Source = #table(type table [Placeholder = Int64.Type], {{1}})", "in", "    Source"]}}],
@@ -129,12 +129,16 @@ def old_visual(v):
     single["drillFilterOtherVisuals"] = True
     if "syncGroup" in vis:
         single["syncGroup"] = vis["syncGroup"]
-    single["objects"], single["vcObjects"] = vis.get("objects", {}), vis.get("visualContainerObjects", {})
+    single["objects"], single["vcObjects"] = vis.get("objects", {}), json.loads(dumps(vis.get("visualContainerObjects", {})))
+    for link in single["vcObjects"].get("visualLink", []):  # page names have a prefix in the older format
+        target = link["properties"]["navigationSection"]["expr"]["Literal"]
+        target["Value"] = "'ReportSection" + target["Value"][1:]
     pos = {k: p[k] for k in ("x", "y", "z", "width", "height", "tabOrder")}
     filters = [{"name": f["name"], "expression": f["field"], "filter": f["filter"], "type": f["type"], "howCreated": 1, "objects": {}}
                for f in v.get("filterConfig", {}).get("filters", [])]
     return ({k: float(p[k]) for k in ("x", "y", "z", "width", "height")},
-            {"name": v["name"], "layouts": [{"id": 0, "position": pos}], "singleVisual": single}, filters)
+            {"name": v["name"], "layouts": [{"id": 0, "position": pos}], "singleVisual": single,
+             **({"howCreated": v["howCreated"]} if "howCreated" in v else {})}, filters)
 
 
 def build(tool):
@@ -165,7 +169,7 @@ def build(tool):
         w(d / f"StaticResources/SharedResources/BaseThemes/{BASE}.json", (ROOT / f"powerbi/theme/{BASE}.json").read_text(encoding="utf-8-sig"))
         for n, page in enumerate(pbi.pages()):
             s = r / f"sections/{n:03d}_{page.key.title()}"
-            w(s / "section.json", {"name": "ReportSection" + pbi.uid(page.key).replace("-", "")[:20], "displayName": page.key.title(),
+            w(s / "section.json", {"name": "ReportSection" + pbi.page_id(page.key), "displayName": page.key.title(),
                                    "ordinal": n, "displayOption": 1, "width": 1280, "height": 720})
             w(s / "config.json", {"objects": {"background": [pbi.props(color=pbi.color(pbi.PAGE), transparency=0)]}})
             w(s / "filters.json", "[]")
