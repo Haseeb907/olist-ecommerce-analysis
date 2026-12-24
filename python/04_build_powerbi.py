@@ -135,7 +135,7 @@ MEASURES = [  # (name, folder, format, description, DAX)
      "DIVIDE ( 1 + [Growth Jan-Aug 2018 vs 2017], 1 + [Orders Growth Jan-Aug] ) - 1"),
     ("Bad Review % Late", "Reviews", PCT, "Bad reviews on late orders.", "CALCULATE ( [Bad Review %], Orders[Delivery Status] = \"Late\" )"),
     ("Bad Review % On Time", "Reviews", PCT, "Bad reviews on on-time orders.", "CALCULATE ( [Bad Review %], Orders[Delivery Status] = \"On time\" )"),
-] + [(f"Axis {n}", "Axis", "0", "Chart scale: longest bar plus 18%, so its label fits beside it.", f"MAXX ( VALUES ( {c} ), {x} ) * 1.18") for n, c, x in [
+] + [(f"Axis {n}", "Axis", "0", "Chart scale: longest bar plus 25%, so its label fits beside it.", f"MAXX ( VALUES ( {c} ), {x} ) * 1.25") for n, c, x in [
     ("Category", "Category[Category]", "[Revenue]"), ("State", "State[State]", "[Revenue]"),
     ("Segment", "Customer[Segment]", "[Revenue]"), ("Order Count", "Customer[Orders per Customer]", "[Customers]"),
 ]] + [(n, "Card text", None, d, x) for n, d, x in [
@@ -455,8 +455,6 @@ class Page:
         val = dict(show=not labels, showAxisTitle=False, gridlineShow=not labels, gridlineColor=color(GRID), fontSize=9, labelColor=color(MUTED), start=0)
         if top:  # a fixed maximum, or a measure that follows the slicers
             val["end"] = {"expr": ref(top)} if top in MEASURE_NAMES else top
-        # a white background keeps a label readable if it still lands on a bar
-        lab.update(enableBackground=True, backgroundColor=color(WHITE), backgroundTransparency=15)
         # one color per measure: line charts only take it with the measure named
         named = [] if series else [props({"metadata": f"{MEASURE_TABLE}.{values[0]}"}, fill=color(tone))]
         obj = {"categoryAxis": [props(**cat)],

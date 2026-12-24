@@ -186,26 +186,26 @@ table 'Key Measures'
 		displayFolder: Reviews
 		lineageTag: b2f52e84-b332-599f-aeac-f5b70298e5a1
 
-	/// Chart scale: longest bar plus 18%, so its label fits beside it.
-	measure 'Axis Category' = MAXX ( VALUES ( Category[Category] ), [Revenue] ) * 1.18
+	/// Chart scale: longest bar plus 25%, so its label fits beside it.
+	measure 'Axis Category' = MAXX ( VALUES ( Category[Category] ), [Revenue] ) * 1.25
 		formatString: 0
 		displayFolder: Axis
 		lineageTag: 23b5e9e3-0e88-51f6-8c19-13f90e846946
 
-	/// Chart scale: longest bar plus 18%, so its label fits beside it.
-	measure 'Axis State' = MAXX ( VALUES ( State[State] ), [Revenue] ) * 1.18
+	/// Chart scale: longest bar plus 25%, so its label fits beside it.
+	measure 'Axis State' = MAXX ( VALUES ( State[State] ), [Revenue] ) * 1.25
 		formatString: 0
 		displayFolder: Axis
 		lineageTag: ec50eb2b-91e4-5a87-913b-f4c32bcbf445
 
-	/// Chart scale: longest bar plus 18%, so its label fits beside it.
-	measure 'Axis Segment' = MAXX ( VALUES ( Customer[Segment] ), [Revenue] ) * 1.18
+	/// Chart scale: longest bar plus 25%, so its label fits beside it.
+	measure 'Axis Segment' = MAXX ( VALUES ( Customer[Segment] ), [Revenue] ) * 1.25
 		formatString: 0
 		displayFolder: Axis
 		lineageTag: 4fedcca9-3f25-5d99-b46e-39cde0324059
 
-	/// Chart scale: longest bar plus 18%, so its label fits beside it.
-	measure 'Axis Order Count' = MAXX ( VALUES ( Customer[Orders per Customer] ), [Customers] ) * 1.18
+	/// Chart scale: longest bar plus 25%, so its label fits beside it.
+	measure 'Axis Order Count' = MAXX ( VALUES ( Customer[Orders per Customer] ), [Customers] ) * 1.25
 		formatString: 0
 		displayFolder: Axis
 		lineageTag: 3c188c0f-09f7-5b45-9b38-ddc199c8c1c9
