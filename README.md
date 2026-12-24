@@ -15,6 +15,31 @@ An end-to-end data analyst project on about 100,000 real orders from Olist, a Br
 |---|---|---|---|---|---|
 | R$ 13,221,498 | 96,478 | R$ 137.04 | 6.8% | 4.16 / 5 | 12.8% |
 
+## Dashboard (Power BI)
+
+**Sales: what drives revenue?**
+
+![Sales page: revenue, orders and order value by month, top categories and states](docs/images/dashboard-sales.png)
+
+**Delivery: why do customers leave bad reviews?**
+
+![Delivery page: bad reviews by delivery timing, sellers and state](docs/images/dashboard-delivery.png)
+
+**Customers: who buys, and who comes back?**
+
+![Customers page: revenue and customers by RFM segment](docs/images/dashboard-customers.png)
+
+Open `powerbi/Olist_Dashboard.pbit` (one file with the data inside; not stored in Git) or the project version `powerbi/Olist.pbip`. Steps are in [powerbi/HOW_TO_OPEN.md](powerbi/HOW_TO_OPEN.md).
+
+| Page | Question | Slicers |
+|---|---|---|
+| Overview | What are the main results and recommendations? | Year, quarter, region, state |
+| Sales | What drives revenue? | The same, plus category |
+| Delivery | Why do customers leave bad reviews? | The same, plus delivery status |
+| Customers | Who buys, and who comes back? | The same, plus segment |
+
+Orange marks late deliveries and bad reviews. The model is a star schema: two fact tables (Orders, Order Items) and four dimensions (Calendar, State, Category, Customer), with 45 DAX measures. 18 of them write the text on the cards and the chart headlines, so the insights change with the slicers.
+
 ## Findings
 
 1. **Revenue is concentrated.** Sao Paulo, Rio de Janeiro and Minas Gerais bring 63% of revenue. The top 10 of 74 categories bring 62%, led by Health Beauty, Watches Gifts and Bed Bath Table.
@@ -29,19 +54,6 @@ An end-to-end data analyst project on about 100,000 real orders from Olist, a Br
 1. **Cut late deliveries where most of them happen.** Rio de Janeiro and Sao Paulo have 51% of all late orders. Then work on states with the highest late rates, such as Alagoas (21%) and Maranhao (17%). *Measure: late delivery %.*
 2. **Tell customers about delays, and ask for the review after the parcel arrives.** For 74.5% of late orders with a review, the survey was sent before the parcel arrived. Do the same for orders split between sellers. *Measure: bad review % on late and multi-seller orders.*
 3. **Test a second-order offer for "Recent - high value" customers.** These 14,483 people spent R$ 267 on average and bought recently. Compare them with a control group that gets no offer. *Measure: repeat customer rate.*
-
-## Dashboard (Power BI)
-
-Open `powerbi/Olist_Dashboard.pbit` (one file with the data inside; not stored in Git) or the project version `powerbi/Olist.pbip`. Steps are in [powerbi/HOW_TO_OPEN.md](powerbi/HOW_TO_OPEN.md).
-
-| Page | Question | Slicers |
-|---|---|---|
-| Overview | What are the main results and recommendations? | Year, quarter, region, state |
-| Sales | What drives revenue? | The same, plus category |
-| Delivery | Why do customers leave bad reviews? | The same, plus delivery status |
-| Customers | Who buys, and who comes back? | The same, plus segment |
-
-Orange always means "late" or "bad review". The model is a star schema: two fact tables (Orders, Order Items) and four dimensions (Calendar, State, Category, Customer), with 45 DAX measures. 18 of them write the text on the cards and the chart headlines, so the insights change with the slicers.
 
 ## How it works
 
