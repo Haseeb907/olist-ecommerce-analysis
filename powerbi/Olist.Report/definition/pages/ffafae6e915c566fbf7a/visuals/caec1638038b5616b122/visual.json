@@ -20,13 +20,13 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Date"
+                      "Entity": "Calendar"
                     }
                   },
                   "Property": "Month Start"
                 }
               },
-              "queryRef": "Date.Month Start",
+              "queryRef": "Calendar.Month Start",
               "nativeQueryRef": "Month Start",
               "active": true
             }
@@ -58,7 +58,7 @@
               "Column": {
                 "Expression": {
                   "SourceRef": {
-                    "Entity": "Date"
+                    "Entity": "Calendar"
                   }
                 },
                 "Property": "Month Start"
@@ -275,12 +275,12 @@
   "filterConfig": {
     "filters": [
       {
-        "name": "d8c1b6bd5b5b5f2f9",
+        "name": "2523a8167b8550079",
         "field": {
           "Column": {
             "Expression": {
               "SourceRef": {
-                "Entity": "Date"
+                "Entity": "Calendar"
               }
             },
             "Property": "Complete Month"
@@ -292,7 +292,7 @@
           "From": [
             {
               "Name": "t",
-              "Entity": "Date",
+              "Entity": "Calendar",
               "Type": 0
             }
           ],

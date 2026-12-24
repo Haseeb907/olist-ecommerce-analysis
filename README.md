@@ -40,7 +40,7 @@ Open `powerbi/Olist_Dashboard.pbit` (one file with the data inside; not stored i
 | Delivery | Why do customers leave bad reviews? | Year, state, sellers in the order |
 | Customers | Who buys, and who comes back? | Year, state, segment |
 
-Orange always means "late". The model is a star schema: two fact tables (Orders, Order Items) and four dimensions (Date, State, Category, Customer), with 23 DAX measures.
+Orange always means "late". The model is a star schema: two fact tables (Orders, Order Items) and four dimensions (Calendar, State, Category, Customer), with 23 DAX measures.
 
 ## How it works
 

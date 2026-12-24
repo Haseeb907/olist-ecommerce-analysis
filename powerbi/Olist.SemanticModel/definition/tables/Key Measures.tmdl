@@ -34,9 +34,9 @@ table 'Key Measures'
 	/// Same dates one year earlier, complete months only.
 	measure 'Revenue Last Year' =
 			VAR CurrentDates =
-			    CALCULATETABLE ( VALUES ( 'Date'[Date] ), 'Date'[Complete Month] = 1 )
+			    CALCULATETABLE ( VALUES ( 'Calendar'[Date] ), 'Calendar'[Complete Month] = 1 )
 			RETURN
-			    CALCULATE ( [Revenue], SAMEPERIODLASTYEAR ( CurrentDates ), 'Date'[Complete Month] = 1 )
+			    CALCULATE ( [Revenue], SAMEPERIODLASTYEAR ( CurrentDates ), 'Calendar'[Complete Month] = 1 )
 		formatString: "R$ "#,##0
 		displayFolder: Sales
 		lineageTag: 69e72a22-dc35-57c0-99b3-bbaf9c58df36
@@ -53,9 +53,9 @@ table 'Key Measures'
 	/// Fair comparison: January to August in both years. Ignores the year slicer.
 	measure 'Growth Jan-Aug 2018 vs 2017' =
 			VAR Rev2017 =
-			    CALCULATE ( [Revenue], REMOVEFILTERS ( 'Date' ), 'Date'[Year] = 2017, 'Date'[Month Number] <= 8 )
+			    CALCULATE ( [Revenue], REMOVEFILTERS ( 'Calendar' ), 'Calendar'[Year] = 2017, 'Calendar'[Month Number] <= 8 )
 			VAR Rev2018 =
-			    CALCULATE ( [Revenue], REMOVEFILTERS ( 'Date' ), 'Date'[Year] = 2018, 'Date'[Month Number] <= 8 )
+			    CALCULATE ( [Revenue], REMOVEFILTERS ( 'Calendar' ), 'Calendar'[Year] = 2018, 'Calendar'[Month Number] <= 8 )
 			RETURN
 			    DIVIDE ( Rev2018 - Rev2017, Rev2017 )
 		formatString: 0.0%

@@ -55,7 +55,8 @@ TABLES = {
         ("order_date", "Order Date", DATE, {"hidden": True}), ("category_key", "Category Key", INT, {"hidden": True}),
         ("is_delivered", "Is Delivered", INT, {"hidden": True}), ("price", "Price", MONEY, {"hidden": True}),
         ("freight_value", "Freight", MONEY, {"hidden": True})]),
-    "Date": ("dim_date", [
+    # never call this table "Date": Power Query then reports a cyclic reference
+    "Calendar": ("dim_date", [
         ("date", "Date", DATE, {"key": True}), ("year", "Year", INT, {}), ("month_no", "Month Number", INT, {"hidden": True}),
         ("month", "Month", TXT, {"sort": "Month Number"}), ("month_start", "Month Start", DATE, {"format": "mmm yyyy"}),
         ("year_month", "Year Month", TXT, {}), ("complete_month", "Complete Month", INT, {"hidden": True})]),
@@ -69,7 +70,7 @@ TABLES = {
         ("r_score", "R Score", INT, {}), ("f_score", "F Score", INT, {}), ("m_score", "M Score", INT, {})]),
 }
 RELATIONSHIPS = [(f, c, t, k) for f in ("Orders", "Order Items") for c, t, k in
-                 (("Order Date", "Date", "Date"), ("State Code", "State", "State Code"),
+                 (("Order Date", "Calendar", "Date"), ("State Code", "State", "State Code"),
                   ("Customer Key", "Customer", "Customer Key"))] + [("Order Items", "Category Key", "Category", "Category Key")]
 
 BRL, BRL2, WHOLE, PCT, DEC1, DEC2 = '"R$ "#,##0', '"R$ "#,##0.00', "#,##0", "0.0%", "0.0", "0.00"
@@ -83,13 +84,13 @@ MEASURES = [  # (name, folder, format, description, DAX)
      "CALCULATE ( DISTINCTCOUNT ( 'Order Items'[Order Key] ), 'Order Items'[Is Delivered] = 1 )"),
     ("Average Order Value", "Sales", BRL2, "Revenue per delivered order.", "DIVIDE ( [Revenue], [Delivered Orders] )"),
     ("Revenue Last Year", "Sales", BRL, "Same dates one year earlier, complete months only.",
-     "VAR CurrentDates =\n    CALCULATETABLE ( VALUES ( 'Date'[Date] ), 'Date'[Complete Month] = 1 )\nRETURN\n"
-     "    CALCULATE ( [Revenue], SAMEPERIODLASTYEAR ( CurrentDates ), 'Date'[Complete Month] = 1 )"),
+     "VAR CurrentDates =\n    CALCULATETABLE ( VALUES ( 'Calendar'[Date] ), 'Calendar'[Complete Month] = 1 )\nRETURN\n"
+     "    CALCULATE ( [Revenue], SAMEPERIODLASTYEAR ( CurrentDates ), 'Calendar'[Complete Month] = 1 )"),
     ("Revenue YoY %", "Sales", PCT, "Growth against the same month last year. Use it by month.",
      "VAR LastYear = [Revenue Last Year]\nRETURN\n    IF ( NOT ISBLANK ( LastYear ), DIVIDE ( [Revenue] - LastYear, LastYear ) )"),
     ("Growth Jan-Aug 2018 vs 2017", "Sales", PCT, "Fair comparison: January to August in both years. Ignores the year slicer.",
-     "VAR Rev2017 =\n    CALCULATE ( [Revenue], REMOVEFILTERS ( 'Date' ), 'Date'[Year] = 2017, 'Date'[Month Number] <= 8 )\n"
-     "VAR Rev2018 =\n    CALCULATE ( [Revenue], REMOVEFILTERS ( 'Date' ), 'Date'[Year] = 2018, 'Date'[Month Number] <= 8 )\n"
+     "VAR Rev2017 =\n    CALCULATE ( [Revenue], REMOVEFILTERS ( 'Calendar' ), 'Calendar'[Year] = 2017, 'Calendar'[Month Number] <= 8 )\n"
+     "VAR Rev2018 =\n    CALCULATE ( [Revenue], REMOVEFILTERS ( 'Calendar' ), 'Calendar'[Year] = 2018, 'Calendar'[Month Number] <= 8 )\n"
      "RETURN\n    DIVIDE ( Rev2018 - Rev2017, Rev2017 )"),
     ("Deliveries", "Delivery", WHOLE, "Delivered orders with a known delivery date.",
      "CALCULATE ( COUNTROWS ( Orders ), NOT ISBLANK ( Orders[Delay Days] ) )"),
@@ -127,11 +128,11 @@ def q(name):
 
 def tmdl_table(name, csv, cols):
     out = [f"table {q(name)}", f"\tlineageTag: {uid(name)}"]
-    if name == "Date":
+    if name == "Calendar":
         out.append("\tdataCategory: Time")
     for _, col, typ, opt in cols:
         out += ["", f"\tcolumn {q(col)}", f"\t\tdataType: {typ}"]
-        if opt.get("key") and name == "Date":  # only the date table needs a marked key
+        if opt.get("key") and name == "Calendar":  # only the date table needs a marked key
             out.append("\t\tisKey")
         if opt.get("hidden"):
             out.append("\t\tisHidden")
@@ -368,23 +369,23 @@ class Page:
 
 
 def pages():
-    full = [value_filter("x", "Date.Complete Month", 0, 1)]
+    full = [value_filter("x", "Calendar.Complete Month", 0, 1)]
     left, right, top, low, w, h = 16, 646, 238, 476, 618, 228
     late_pts = lambda f: [props(is_value(f, b), fill=color(ORANGE)) for b in ("1-3 days late", "4-7 days late", "8+ days late")]
     status_pts = [props(is_value("Orders.Delivery Status", "On time"), fill=color(BLUE)),
                   props(is_value("Orders.Delivery Status", "Late"), fill=color(ORANGE))]
 
     s = Page("sales", "Sales: what drives revenue?", "Olist, Brazil. Revenue = item prices on delivered orders, without freight. Amounts in Brazilian reais (R$). Growth ignores the Year filter.")
-    s.slicers([("Year", "Date.Year", "Year"), ("Customer state", "State.State", "State"), ("Product category", "Category.Category", None)])
+    s.slicers([("Year", "Calendar.Year", "Year"), ("Customer state", "State.State", "State"), ("Product category", "Category.Category", None)])
     s.cards([("Revenue", "Revenue", 0, 2, INK), ("Delivered orders", "Delivered Orders", 1, 0, INK),
              ("Average order value", "Average Order Value", 1, 2, INK), ("Freight as % of revenue", "Freight % of Revenue", 1, 1, INK),
              ("Growth, Jan-Aug 2018 vs 2017", "Growth Jan-Aug 2018 vs 2017", 1, 1, INK)])
-    asc = ("Date.Month Start", "Ascending")
-    s.chart("lineChart", "rev", (left, top, w, h), "Monthly revenue (complete months, R$)", "Date.Month Start", ["Revenue"], asc,
+    asc = ("Calendar.Month Start", "Ascending")
+    s.chart("lineChart", "rev", (left, top, w, h), "Monthly revenue (complete months, R$)", "Calendar.Month Start", ["Revenue"], asc,
             labels=False, tips=["Revenue Last Year", "Revenue YoY %"], filters=full)
-    s.chart("clusteredColumnChart", "ord", (right, top, 303, h), "Delivered orders per month", "Date.Month Start", ["Delivered Orders"], asc,
+    s.chart("clusteredColumnChart", "ord", (right, top, 303, h), "Delivered orders per month", "Calendar.Month Start", ["Delivered Orders"], asc,
             labels=False, filters=full)
-    s.chart("lineChart", "aov", (right + 315, top, 303, h), "Average order value per month (R$)", "Date.Month Start", ["Average Order Value"], asc,
+    s.chart("lineChart", "aov", (right + 315, top, 303, h), "Average order value per month (R$)", "Calendar.Month Start", ["Average Order Value"], asc,
             labels=False, filters=full)
     s.chart("clusteredBarChart", "cat", (left, low, w, h), "Top 10 categories by revenue (R$)", "Category.Category", ["Revenue"],
             ("Revenue", "Descending"), precision=0, units=1000, tips=["Delivered Orders", "Average Order Value"],
@@ -394,14 +395,14 @@ def pages():
             filters=[top_filter("st", "State.State", "Revenue", 10)])
 
     d = Page("delivery", "Delivery: why do customers leave bad reviews?", "Late = delivered after the promised calendar day. Bad review = 1 or 2 stars. Delivered orders only.")
-    d.slicers([("Year", "Date.Year", "Year"), ("Customer state", "State.State", "State"), ("Sellers in the order", "Orders.Sellers in Order", None)])
+    d.slicers([("Year", "Calendar.Year", "Year"), ("Customer state", "State.State", "State"), ("Sellers in the order", "Orders.Sellers in Order", None)])
     d.cards([("Late deliveries", "Late Delivery %", 1, 1, INK), ("Average delivery time (days)", "Average Delivery Days", 1, 1, INK),
              ("Average review score (1 to 5)", "Average Review Score", 1, 2, INK), ("Bad reviews", "Bad Review %", 1, 1, INK),
              ("Bad reviews from late orders", "Bad Reviews from Late Orders %", 1, 1, INK)])
     d.chart("clusteredColumnChart", "bucket", (left, top, w, h), "Bad review % by delivery timing (orange = late)", "Orders.Delivery Timing",
             ["Bad Review %"], ("Orders.Delivery Timing", "Ascending"), precision=0, units=1, points=late_pts("Orders.Delivery Timing"),
             tips=["Reviews", "Average Review Score"], filters=[value_filter("b", "Orders.Delivery Timing Order", 4, 6)])
-    d.chart("lineChart", "late", (left, low, 303, h), "Late delivery % by order month", "Date.Month Start", ["Late Delivery %"], asc,
+    d.chart("lineChart", "late", (left, low, 303, h), "Late delivery % by order month", "Calendar.Month Start", ["Late Delivery %"], asc,
             tone=ORANGE, labels=False, tips=["Deliveries", "Late Deliveries"], filters=full)
     d.chart("clusteredColumnChart", "sellers", (left + 315, low, 303, h), "Bad review % by sellers in the order", "Orders.Sellers in Order",
             ["Bad Review %"], ("Orders.Sellers in Order", "Ascending"), series="Orders.Delivery Status", precision=0, units=1,
@@ -412,7 +413,7 @@ def pages():
             ("Late Delivery %", "Descending"))
 
     c = Page("customers", "Customers: who buys, and who comes back?", "A customer is a real person (customer_unique_id). Segments use the full dataset: Recency, Frequency and Monetary value (RFM).")
-    c.slicers([("Year", "Date.Year", "Year"), ("Customer state", "State.State", "State"), ("Customer segment", "Customer.Segment", None)])
+    c.slicers([("Year", "Calendar.Year", "Year"), ("Customer state", "State.State", "State"), ("Customer segment", "Customer.Segment", None)])
     c.cards([("Customers", "Customers", 1, 0, INK), ("Repeat customers", "Repeat Customers", 1, 0, INK),
              ("Repeat customer rate", "Repeat Customer %", 1, 1, INK), ("Revenue per customer", "Revenue per Customer", 1, 2, INK),
              ("Revenue from repeat customers", "Repeat Customer Revenue %", 1, 1, INK)])

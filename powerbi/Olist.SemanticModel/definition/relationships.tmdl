@@ -1,6 +1,6 @@
-relationship 689754b1-dc9d-581e-a841-5d38daab8ad7
+relationship efb37fb2-f6b2-53ae-949d-a69191842c6e
 	fromColumn: Orders.'Order Date'
-	toColumn: Date.Date
+	toColumn: Calendar.Date
 
 relationship 606dceee-76cc-5a2c-92c2-2db7fc3d200a
 	fromColumn: Orders.'State Code'
@@ -10,9 +10,9 @@ relationship c3db42b5-a97a-541c-bb1d-1463261de635
 	fromColumn: Orders.'Customer Key'
 	toColumn: Customer.'Customer Key'
 
-relationship fb1f22e5-243a-59e8-8acf-29f905057a12
+relationship fc3b8cf6-513d-5fd8-a8a9-4fe6b8235a0e
 	fromColumn: 'Order Items'.'Order Date'
-	toColumn: Date.Date
+	toColumn: Calendar.Date
 
 relationship ac37087f-b622-58e6-801b-899bb24185dc
 	fromColumn: 'Order Items'.'State Code'

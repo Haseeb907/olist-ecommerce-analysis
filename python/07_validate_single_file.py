@@ -32,6 +32,13 @@ for t in schema["tables"]:
         packed = "".join(re.findall(r'^        "([A-Za-z0-9+/=]+)",?$', text, re.M))
         data[t["name"]] = pd.read_csv(io.BytesIO(zlib.decompress(base64.b64decode(packed), -15)), keep_default_na=False, na_values=[""])
         check(set(data[t["name"]].columns) == cols[t["name"]], f"{t['name']}: {len(data[t['name']]):,} rows, columns match")
+# A query must not mention its own name, or the name of another query, outside quoted text
+names, refs = [t["name"] for t in schema["tables"]], []
+library = {"Text", "Binary", "Table", "Csv", "Compression", "BinaryEncoding", "QuoteStyle", "Replacer", "Int64", "Currency", "Date", "Number", "List", "Record", "Type"}
+for t in schema["tables"]:
+    words = set(re.findall(r"[A-Za-z_]\w*", re.sub(r'"[^"]*"', "", "\n".join(t["partitions"][0]["source"]["expression"]))))
+    refs += [f"{t['name']} -> {n}" for n in names if n.lower() in {w.lower() for w in words}]
+check(not refs and not set(names) & library, f"no query refers to itself or shares a name with Power Query {refs or ''}")
 o, i = data["Orders"], data["Order Items"]
 od, idl = o[o["Is Delivered"] == 1], i[i["Is Delivered"] == 1]
 got = {"revenue": idl["Price"].sum(), "freight": idl["Freight"].sum(), "delivered_orders": idl["Order Key"].nunique(), "customers": od["Customer Key"].nunique(),

@@ -1,12 +1,12 @@
-table Date
-	lineageTag: 20134588-f146-55d0-9f8e-3dcf77cd758e
+table Calendar
+	lineageTag: e0041864-04de-5d82-af1d-9f1b4b64224f
 	dataCategory: Time
 
 	column Date
 		dataType: dateTime
 		isKey
 		formatString: yyyy-mm-dd
-		lineageTag: aa479bae-58b8-5b29-aadb-793da83bf16f
+		lineageTag: fb6210f9-7310-5afb-9ce2-3be80da2d6fd
 		summarizeBy: none
 		sourceColumn: Date
 
@@ -17,7 +17,7 @@ table Date
 	column Year
 		dataType: int64
 		formatString: 0
-		lineageTag: e1eade95-c0e7-5182-b714-42ca42ecae42
+		lineageTag: 5de284f7-4938-5043-9993-16a94c4efff8
 		summarizeBy: none
 		sourceColumn: Year
 
@@ -27,7 +27,7 @@ table Date
 		dataType: int64
 		isHidden
 		formatString: 0
-		lineageTag: b717d341-9091-527c-9b70-575246462817
+		lineageTag: f10ed43a-99ec-5f98-88a9-506e22ce7c68
 		summarizeBy: none
 		sourceColumn: Month Number
 
@@ -35,7 +35,7 @@ table Date
 
 	column Month
 		dataType: string
-		lineageTag: 0e967282-5d32-5a44-86b0-92e83a6ba471
+		lineageTag: 34730d18-a9a8-58c5-aca1-1c64fd04da1d
 		summarizeBy: none
 		sourceColumn: Month
 		sortByColumn: 'Month Number'
@@ -45,7 +45,7 @@ table Date
 	column 'Month Start'
 		dataType: dateTime
 		formatString: mmm yyyy
-		lineageTag: d51ba341-408f-52f0-acf7-9999b56cab1b
+		lineageTag: 7e210f36-d537-5864-b3a8-faa40ee0a556
 		summarizeBy: none
 		sourceColumn: Month Start
 
@@ -55,7 +55,7 @@ table Date
 
 	column 'Year Month'
 		dataType: string
-		lineageTag: 7a2a085c-049e-501a-96a8-404bbe73e861
+		lineageTag: 068615f5-37ca-525d-9e84-ea28490cb7c4
 		summarizeBy: none
 		sourceColumn: Year Month
 
@@ -65,13 +65,13 @@ table Date
 		dataType: int64
 		isHidden
 		formatString: 0
-		lineageTag: 59e4032c-2f9b-5c40-856d-04f3b88643f4
+		lineageTag: 09b07ec8-3cce-5cdf-a73a-f7f7fa67a54b
 		summarizeBy: none
 		sourceColumn: Complete Month
 
 		annotation SummarizationSetBy = User
 
-	partition Date = m
+	partition Calendar = m
 		mode: import
 		source =
 				let

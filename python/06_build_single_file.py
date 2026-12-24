@@ -60,7 +60,7 @@ def model():
     for name, (file, cols) in pbi.TABLES.items():
         cols = [c for c in cols if c[0] not in SKIP.get(name, ())]
         t = {"name": name, "lineageTag": pbi.uid(name)}
-        if name == "Date":
+        if name == "Calendar":
             t["dataCategory"] = "Time"
         t["columns"] = []
         for _, col, typ, opt in cols:
@@ -70,7 +70,7 @@ def model():
                 del c["formatString"]
             if opt.get("hidden"):
                 c["isHidden"] = True
-            if opt.get("key") and name == "Date":
+            if opt.get("key") and name == "Calendar":
                 c["isKey"] = True
             if opt.get("sort"):
                 c["sortByColumn"] = opt["sort"]
