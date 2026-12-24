@@ -19,3 +19,5 @@ data/processed/*
 __pycache__/
 ~$*
 outputs/*.zip
+# Private notes
+INTERVIEW_GUIDE.md
